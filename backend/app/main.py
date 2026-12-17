@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 
 from app.core.config import settings
+from app.api.v1.chat import router as chat_router
 
 
 app = FastAPI(
@@ -9,6 +10,10 @@ app = FastAPI(
     description="AI 智能体创作工作室后端服务",
     version=settings.app_version,
 )
+
+
+# 注册聊天模块路由
+app.include_router(chat_router)
 
 
 @app.get("/", tags=["系统"])
