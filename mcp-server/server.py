@@ -1,6 +1,8 @@
 
 from mcp.server.fastmcp import FastMCP
 
+from tools.calculator import calculate
+
 
 mcp = FastMCP(
     name="AI Agent Studio Tools",
@@ -22,6 +24,10 @@ def get_server_info() -> dict[str, str]:
         "status": "online",
         "message": "MCP服务器运行正常",
     }
+
+
+# 注册数学计算工具
+mcp.add_tool(calculate)
 
 
 if __name__ == "__main__":
