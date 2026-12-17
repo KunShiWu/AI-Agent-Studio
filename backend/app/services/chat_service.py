@@ -1,9 +1,20 @@
 
-from langchain_core.messages import SystemMessage, HumanMessage
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+
+from langchain_core.messages import (
+    SystemMessage,
+    HumanMessage,
+)
 
 from app.core.config import settings
 from app.llm.provider import get_chat_model
 from app.schemas.chat import ChatResponse, TokenUsage
+from app.utils.sse import format_sse
+
+
+logger = logging.getLogger(__name__)
 
 
 DEFAULT_SYSTEM_PROMPT = """
@@ -30,8 +41,26 @@ def build_messages(message: str):
     ]
 
 
+def extract_text(content) -> str:
+    """从模型消息中提取文本内容。"""
+
+    if isinstance(content, str):
+        return content
+
+    return "".join(
+        block if isinstance(block, str)
+        else block.get("text", "")
+        for block in content
+        if isinstance(block, str)
+        or (
+            isinstance(block, dict)
+            and block.get("type") == "text"
+        )
+    )
+
+
 async def chat(message: str) -> ChatResponse:
-    """调用大模型并返回完整回答。"""
+    """普通聊天：一次性返回完整回答。"""
 
     model = get_chat_model()
 
@@ -39,21 +68,7 @@ async def chat(message: str) -> ChatResponse:
 
     response = await model.ainvoke(messages)
 
-    content = response.content
-
-    if isinstance(content, str):
-        answer = content
-    else:
-        answer = "".join(
-            block if isinstance(block, str)
-            else block.get("text", "")
-            for block in content
-            if isinstance(block, str)
-            or (
-                isinstance(block, dict)
-                and block.get("type") == "text"
-            )
-        )
+    answer = extract_text(response.content)
 
     if not answer.strip():
         raise RuntimeError("模型未返回有效文本")
@@ -69,3 +84,81 @@ async def chat(message: str) -> ChatResponse:
         model=settings.llm_model,
         usage=usage,
     )
+
+
+async def stream_chat(
+    message: str,
+) -> AsyncIterator[str]:
+    """流式聊天：持续生成 SSE 事件。"""
+
+    try:
+        model = get_chat_model()
+        messages = build_messages(message)
+
+        yield format_sse(
+            "start",
+            {
+                "model": settings.llm_model,
+            },
+        )
+
+        full_chunk = None
+        has_text = False
+
+        async for chunk in model.astream(messages):
+
+            full_chunk = (
+                chunk
+                if full_chunk is None
+                else full_chunk + chunk
+            )
+
+            text = extract_text(chunk.content)
+
+            if text:
+                if text.strip():
+                    has_text = True
+
+                yield format_sse(
+                    "delta",
+                    {
+                        "content": text,
+                    },
+                )
+
+        if not has_text:
+            raise RuntimeError("模型未返回有效文本")
+
+        usage = None
+
+        if (
+            full_chunk is not None
+            and full_chunk.usage_metadata is not None
+        ):
+            usage = TokenUsage(
+                **full_chunk.usage_metadata
+            ).model_dump()
+
+        yield format_sse(
+            "done",
+            {
+                "usage": usage,
+            },
+        )
+
+    except asyncio.CancelledError:
+        logger.info("客户端已取消流式聊天请求")
+        raise
+
+    except Exception as exc:
+        logger.error(
+            "流式聊天失败，异常类型：%s",
+            type(exc).__name__,
+        )
+
+        yield format_sse(
+            "error",
+            {
+                "message": "AI服务暂时不可用，请稍后重试。",
+            },
+        )
