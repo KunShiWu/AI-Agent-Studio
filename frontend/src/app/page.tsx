@@ -1,4 +1,6 @@
 
+import BackendStatus from "@/components/backend-status";
+
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-8">
@@ -28,9 +30,7 @@ export default function Home() {
           ))}
         </div>
 
-        <p className="mt-8 text-sm text-green-600">
-          前端工程初始化成功
-        </p>
+        <BackendStatus />
       </div>
     </main>
   );
