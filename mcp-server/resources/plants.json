@@ -1,0 +1,151 @@
+
+{
+    "plants": [
+      {
+        "name": "仙人掌",
+        "english_name": "Cactus",
+        "aliases": ["cactus"],
+        "category": "desert",
+        "habitat": "许多种类生长在干旱地区",
+        "features": [
+          "茎能够储存水分",
+          "许多种类的叶片退化为刺",
+          "能够适应缺水环境"
+        ],
+        "interesting_fact": "许多仙人掌通过绿色的茎进行光合作用。"
+      },
+      {
+        "name": "向日葵",
+        "english_name": "Sunflower",
+        "aliases": ["太阳花", "sunflower"],
+        "category": "flower",
+        "habitat": "阳光充足的陆地环境",
+        "features": [
+          "具有黄色的花序",
+          "能够产生葵花籽",
+          "幼株具有追随太阳方向的现象"
+        ],
+        "interesting_fact": "成熟的向日葵花盘通常不再全天追随太阳转动。"
+      },
+      {
+        "name": "荷花",
+        "english_name": "Lotus",
+        "aliases": ["莲花", "莲", "lotus"],
+        "category": "aquatic",
+        "habitat": "池塘、湖泊等水域",
+        "features": [
+          "具有宽大的叶片",
+          "地下茎生长在水底泥土中",
+          "叶片表面具有较强的疏水性"
+        ],
+        "interesting_fact": "水滴在荷叶表面容易形成小水珠。"
+      },
+      {
+        "name": "竹子",
+        "english_name": "Bamboo",
+        "aliases": ["竹", "bamboo"],
+        "category": "grass",
+        "habitat": "多种温暖或湿润的陆地环境",
+        "features": [
+          "茎通常具有明显的节",
+          "许多种类生长速度较快",
+          "属于禾本科植物"
+        ],
+        "interesting_fact": "竹子虽然能够长得很高，但并不是树木。"
+      },
+      {
+        "name": "银杏",
+        "english_name": "Ginkgo",
+        "aliases": ["银杏树", "ginkgo"],
+        "category": "tree",
+        "habitat": "温带及部分亚热带地区",
+        "features": [
+          "具有扇形叶片",
+          "秋季叶片通常变黄",
+          "属于落叶乔木"
+        ],
+        "interesting_fact": "银杏是现存非常古老的植物类群之一。"
+      },
+      {
+        "name": "松树",
+        "english_name": "Pine",
+        "aliases": ["松", "pine"],
+        "category": "tree",
+        "habitat": "多种陆地和山地环境",
+        "features": [
+          "具有针形叶片",
+          "能够形成球果",
+          "多数种类四季常绿"
+        ],
+        "interesting_fact": "松树的针形叶片有助于减少水分散失。"
+      }
+    ],
+    "quizzes": [
+      {
+        "id": "q001",
+        "plant": "仙人掌",
+        "question": "许多仙人掌主要依靠哪个部位储存水分？",
+        "options": {
+          "A": "花朵",
+          "B": "茎",
+          "C": "花粉",
+          "D": "刺"
+        },
+        "answer": "B",
+        "explanation": "许多仙人掌具有肉质茎，可以储存水分。"
+      },
+      {
+        "id": "q002",
+        "plant": "荷花",
+        "question": "荷花通常生长在哪里？",
+        "options": {
+          "A": "沙漠",
+          "B": "雪山",
+          "C": "池塘",
+          "D": "岩石表面"
+        },
+        "answer": "C",
+        "explanation": "荷花是常见的水生植物。"
+      },
+      {
+        "id": "q003",
+        "plant": "竹子",
+        "question": "竹子属于哪个植物科？",
+        "options": {
+          "A": "禾本科",
+          "B": "松科",
+          "C": "蔷薇科",
+          "D": "仙人掌科"
+        },
+        "answer": "A",
+        "explanation": "竹子属于禾本科，与水稻、小麦同科。"
+      },
+      {
+        "id": "q004",
+        "plant": "银杏",
+        "question": "银杏的叶片通常是什么形状？",
+        "options": {
+          "A": "针形",
+          "B": "圆柱形",
+          "C": "心形",
+          "D": "扇形"
+        },
+        "answer": "D",
+        "explanation": "扇形叶片是银杏的重要外观特征。"
+      },
+      {
+        "id": "q005",
+        "plant": "松树",
+        "question": "松树的叶片通常是什么形状？",
+        "options": {
+          "A": "针形",
+          "B": "扇形",
+          "C": "圆形",
+          "D": "方形"
+        },
+        "answer": "A",
+        "explanation": "松树具有针形叶片，有助于减少水分散失。"
+      }
+    ]
+  }
+  

@@ -9,6 +9,12 @@ from tools.creativity import (
     roll_dice,
 )
 
+from tools.plant import (
+    search_plant,
+    list_plants,
+    get_plant_quiz,
+)
+
 
 mcp = FastMCP(
     name="AI Agent Studio Tools",
@@ -40,6 +46,12 @@ mcp.add_tool(calculate)
 mcp.add_tool(random_idea)
 mcp.add_tool(random_character)
 mcp.add_tool(roll_dice)
+
+
+# 植物百科工具
+mcp.add_tool(search_plant)
+mcp.add_tool(list_plants)
+mcp.add_tool(get_plant_quiz)
 
 
 if __name__ == "__main__":
