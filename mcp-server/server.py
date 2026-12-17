@@ -3,6 +3,12 @@ from mcp.server.fastmcp import FastMCP
 
 from tools.calculator import calculate
 
+from tools.creativity import (
+    random_idea,
+    random_character,
+    roll_dice,
+)
+
 
 mcp = FastMCP(
     name="AI Agent Studio Tools",
@@ -26,8 +32,14 @@ def get_server_info() -> dict[str, str]:
     }
 
 
-# 注册数学计算工具
+# 数学工具
 mcp.add_tool(calculate)
+
+
+# 创意工具
+mcp.add_tool(random_idea)
+mcp.add_tool(random_character)
+mcp.add_tool(roll_dice)
 
 
 if __name__ == "__main__":
