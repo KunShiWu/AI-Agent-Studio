@@ -1,80 +1,145 @@
 
 from typing import Any
 
-from app.agent.runtime import (
-    create_studio_agent,
-    run_agent,
+from langchain_core.messages import (
+    AIMessage,
+    ToolMessage,
 )
 
-from app.mcp_client.manager import get_selected_tools
+from app.agent.factory import build_agent
+from app.agent.runtime import run_agent
 
-from app.schemas.agent import AgentRunRequest
+from app.core.config import settings
 
-from app.services.chat_service import DEFAULT_SYSTEM_PROMPT
+from app.schemas.agent import (
+    AgentRunRequest,
+    AgentRunResponse,
+    ToolCallRecord,
+)
+
+from app.services.chat_service import extract_text
 
 
-AGENT_TOOL_RULES = """
+def extract_tool_records(
+    messages,
+    enabled_tools: list[str],
+) -> list[ToolCallRecord]:
+    """提取Agent运行过程中的工具调用记录。"""
 
-工具使用要求：
+    records: dict[str, ToolCallRecord] = {}
 
-1. 根据用户任务选择当前已装配的工具。
-2. 需要精确数学计算且已装配计算器时，应使用计算器。
-3. 查询工作室知识库时，应使用对应的知识查询工具。
-4. 需要随机素材时，应使用对应的随机工具。
-5. 不得编造工具执行结果。
-6. 如果没有装配完成任务所需的工具，应如实说明。
-7. 不得声称已经执行实际未调用的工具。
-8. 工具执行失败时，应如实说明失败情况。
-""".strip()
+    for message in messages:
+
+        # 1. 获取模型发起的工具调用
+        if isinstance(message, AIMessage):
+
+            for call in message.tool_calls:
+
+                call_id = call.get("id")
+
+                if not call_id:
+                    continue
+
+                records[call_id] = ToolCallRecord(
+                    call_id=call_id,
+                    name=call["name"],
+                    arguments=call["args"],
+                )
+
+        # 2. 匹配实际工具执行结果
+        elif isinstance(message, ToolMessage):
+
+            call_id = message.tool_call_id
+
+            record = records.get(call_id)
+
+            if record is None:
+                continue
+
+            if (
+                message.status == "success"
+                and record.name in enabled_tools
+                and message.name == record.name
+            ):
+                record.status = "success"
+
+                if record.name == "get_plant_quiz":
+                    record.result = "已获取植物问答题目"
+                else:
+                    record.result = extract_text(
+                        message.content
+                    )
+
+            else:
+                record.status = "error"
+                record.result = "工具执行失败或未获授权"
+
+    return list(records.values())
 
 
 async def run_configured_agent(
     request: AgentRunRequest,
 ) -> dict[str, Any]:
-    """根据智能体配置构建并运行Agent。"""
+    """根据配置创建并运行Agent。"""
 
-    config = request.config
-
-    # 1. 根据配置加载允许使用的工具
-    tools = await get_selected_tools(
-        config.tool_names
+    # 1. 使用Agent Factory创建智能体
+    instance = await build_agent(
+        request.config
     )
 
-    # 2. 获取实际加载的工具名称
-    enabled_tool_names = [
-        tool.name
-        for tool in tools
-    ]
-
-    # 3. 构建基础系统提示词
-    system_prompt = (
-        DEFAULT_SYSTEM_PROMPT
-        + f"\n\n当前智能体名称：{config.name}"
-        + "\n\n当前已装配工具："
-        + (
-            "、".join(enabled_tool_names)
-            if enabled_tool_names
-            else "无"
-        )
-        + "\n\n"
-        + AGENT_TOOL_RULES
-    )
-
-    # 4. 根据当前配置创建独立Agent
-    agent = create_studio_agent(
-        tools=tools,
-        system_prompt=system_prompt,
-    )
-
-    # 5. 执行Agent
+    # 2. 运行智能体
     result = await run_agent(
-        agent,
+        instance.agent,
         request.message,
     )
 
-    # 6. 返回执行结果
+    # 3. 保留原始执行状态
     return {
-        "agent_name": config.name,
-        "enabled_tools": enabled_tool_names,
+        "agent_name": instance.config.name,
+        "enabled_tools": instance.enabled_tools,
         "messages": result["messages"],
     }
+
+
+async def execute_agent(
+    request: AgentRunRequest,
+) -> AgentRunResponse:
+    """执行智能体并生成标准API响应。"""
+
+    result = await run_configured_agent(
+        request
+    )
+
+    messages = result["messages"]
+
+    # 1. 检查最终模型消息
+    if (
+        not messages
+        or not isinstance(messages[-1], AIMessage)
+        or messages[-1].tool_calls
+        or messages[-1].invalid_tool_calls
+    ):
+        raise RuntimeError("Agent未返回有效的最终回答")
+
+    # 2. 提取最终回答
+    answer = extract_text(
+        messages[-1].content
+    )
+
+    if not answer.strip():
+        raise RuntimeError("Agent返回空回答")
+
+    # 3. 提取工具调用记录
+    tool_records = extract_tool_records(
+        messages,
+        result["enabled_tools"],
+    )
+
+    # 4. 封装标准响应
+    return AgentRunResponse(
+        agent_name=result["agent_name"],
+        model=settings.llm_model,
+        answer=answer,
+        enabled_tools=result["enabled_tools"],
+        tool_calls=tool_records,
+    )
