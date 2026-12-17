@@ -1,19 +1,23 @@
 
 from fastapi import FastAPI
 
+from app.core.config import settings
+
+
 app = FastAPI(
-    title="AI Agent Studio",
+    title=settings.app_name,
     description="AI 智能体创作工作室后端服务",
-    version="0.1.0",
+    version=settings.app_version,
 )
 
 
 @app.get("/", tags=["系统"])
 async def root():
     return {
-        "name": "AI Agent Studio",
+        "name": settings.app_name,
         "message": "欢迎使用 AI 智能体创作工作室",
-        "version": "0.1.0",
+        "version": settings.app_version,
+        "environment": settings.app_env,
     }
 
 
