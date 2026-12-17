@@ -1,0 +1,37 @@
+
+export default function Home() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-8">
+      <div className="rounded-3xl bg-white p-12 text-center shadow-lg">
+        <div className="mb-6 text-6xl">🤖</div>
+
+        <h1 className="text-4xl font-bold text-slate-800">
+          AI 智能体创作工作室
+        </h1>
+
+        <p className="mt-4 text-lg text-slate-500">
+          AI Agent Studio
+        </p>
+
+        <p className="mt-6 text-slate-600">
+          设计你的角色，装配你的技能，创造属于你的智能体。
+        </p>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {["Prompt", "Skill", "MCP", "Agent"].map((item) => (
+            <span
+              key={item}
+              className="rounded-full bg-blue-50 px-4 py-2 text-blue-600"
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+
+        <p className="mt-8 text-sm text-green-600">
+          前端工程初始化成功
+        </p>
+      </div>
+    </main>
+  );
+}
