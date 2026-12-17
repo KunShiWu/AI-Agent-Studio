@@ -3,6 +3,7 @@ import asyncio
 import logging
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import StreamingResponse
 
 from app.agent.factory import ForbiddenToolError
 
@@ -12,6 +13,10 @@ from app.schemas.agent import (
 )
 
 from app.services.agent_service import execute_agent
+
+from app.services.agent_stream_service import (
+    stream_configured_agent,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -30,9 +35,10 @@ router = APIRouter(
 async def run_studio_agent(
     request: AgentRunRequest,
 ):
-    """根据学生提供的配置动态运行智能体。"""
+    """根据配置运行智能体并返回完整结果。"""
 
     try:
+
         return await asyncio.wait_for(
             execute_agent(request),
             timeout=90,
@@ -63,3 +69,22 @@ async def run_studio_agent(
             status_code=502,
             detail="智能体服务暂时不可用，请稍后重试。",
         ) from exc
+
+
+@router.post(
+    "/stream",
+    response_class=StreamingResponse,
+)
+async def stream_studio_agent(
+    request: AgentRunRequest,
+):
+    """根据配置运行智能体并返回SSE事件流。"""
+
+    return StreamingResponse(
+        stream_configured_agent(request),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+        },
+    )
