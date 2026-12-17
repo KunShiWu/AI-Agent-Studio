@@ -24,7 +24,8 @@ class Settings(BaseSettings):
     llm_max_tokens: int = 2048
     llm_timeout: int = 60
     llm_max_retries: int = 2
-
+    # MCP Server 配置
+    mcp_server_url: str = "http://127.0.0.1:8001/mcp"
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
