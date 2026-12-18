@@ -50,7 +50,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
         创作工作室
     </Link>
-
+    <Link
+    href="/templates"
+        className="text-slate-600 hover:text-violet-600"
+    >
+        模板库
+    </Link>
     <Link
         href="/my-agents"
         className="text-slate-600

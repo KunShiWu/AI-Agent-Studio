@@ -45,15 +45,20 @@ const INITIAL_CONFIG: AgentConfig = {
 
   export default function AgentStudio({
     initialWork,
+    initialConfig,
+    initialMode,
 }: {
     initialWork?: AgentWorkResponse;
+    initialConfig?: AgentConfig;
+    initialMode?: CreationMode;
 }) {
 
     const [config, setConfig] =
         useState<AgentConfig>(
-            initialWork?.config ?? INITIAL_CONFIG
+            initialWork?.config ??
+            initialConfig ??
+            INITIAL_CONFIG
         );
-
     const [workId, setWorkId] =
         useState<string | null>(
             initialWork?.id ?? null
@@ -88,7 +93,9 @@ const INITIAL_CONFIG: AgentConfig = {
   const [error, setError] = useState("");
   const [mode, setMode] =
   useState<CreationMode>(
-      initialWork?.creation_mode ?? "basic"
+      initialWork?.creation_mode ??
+      initialMode ??
+      "basic"
   );
 
   const [loadedSkills, setLoadedSkills] =
