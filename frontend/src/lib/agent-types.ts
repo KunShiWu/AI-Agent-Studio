@@ -141,3 +141,26 @@ export interface AgentPreviewResponse {
     enabled_tools: string[];
     loaded_skills: LoadedSkill[];
 }
+
+export interface AgentWorkSaveRequest {
+
+    config: AgentConfig;
+
+    creation_mode: CreationMode;
+
+}
+
+
+export interface AgentWorkResponse {
+
+    id: string;
+
+    config: AgentConfig;
+
+    creation_mode: CreationMode;
+
+    created_at: string;
+
+    updated_at: string;
+
+}

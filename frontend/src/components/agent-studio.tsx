@@ -10,12 +10,14 @@ import type {
     CreationMode,
     LoadedSkill,
   } from "@/lib/agent-types";
-import type {
-  AgentConfig,
-  AgentStreamEvent,
-  ToolCallRecord,
-  ToolInfo,
-  ToolListResponse,
+  import type {
+    AgentConfig,
+    AgentWorkSaveRequest,
+    AgentWorkResponse,
+    AgentStreamEvent,
+    ToolCallRecord,
+    ToolInfo,
+    ToolListResponse,
 } from "@/lib/agent-types";
 
 import { streamAgent } from "@/lib/agent-stream";
@@ -62,7 +64,13 @@ export default function AgentStudio() {
 
   const [toolCalls, setToolCalls] =
     useState<ToolCallRecord[]>([]);
+    const [saving, setSaving] = useState(false);
 
+    const [saveMessage, setSaveMessage] =
+        useState("");
+    
+    const [saveError, setSaveError] =
+        useState("");
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState("等待运行");
   const [error, setError] = useState("");
@@ -249,7 +257,75 @@ export default function AgentStudio() {
         break;
     }
   }
+  async function handleSave() {
 
+    if (
+        saving ||
+        running ||
+        !config.name.trim() ||
+        !config.role.trim() ||
+        toolsLoading ||
+        toolsError ||
+        invalidSkillSteps
+    ) {
+        return;
+    }
+
+    setSaving(true);
+    setSaveMessage("");
+    setSaveError("");
+
+    try {
+
+        const payload: AgentWorkSaveRequest = {
+            config,
+            creation_mode: mode,
+        };
+
+        const response = await fetch(
+            "/api/agents",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                },
+
+                body: JSON.stringify(payload),
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "保存失败，请检查智能体配置"
+            );
+        }
+
+        const work: AgentWorkResponse = data;
+
+        setSaveMessage(
+            `已创建作品：${work.config.name}`
+        );
+
+    } catch (err) {
+
+        setSaveError(
+            err instanceof Error
+                ? err.message
+                : "保存失败，请重试"
+        );
+
+    } finally {
+
+        setSaving(false);
+
+    }
+}
   // 6. 运行智能体
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -349,8 +425,8 @@ export default function AgentStudio() {
         </p>
 
         <fieldset
-          disabled={running}
-          className="mt-5 space-y-5 disabled:opacity-60"
+            disabled={running || saving}
+            className="mt-5 space-y-5 disabled:opacity-60"
         >
         <div className="grid grid-cols-2 gap-2
                 rounded-xl bg-slate-100 p-1">
@@ -537,7 +613,48 @@ export default function AgentStudio() {
                 </pre>
             </details>
             )}
+          <div className="border-t border-slate-200 pt-5">
 
+          <button
+              type="button"
+              onClick={handleSave}
+              disabled={
+                  saving ||
+                  running ||
+                  toolsLoading ||
+                  !!toolsError ||
+                  invalidSkillSteps ||
+                  !config.name.trim() ||
+                  !config.role.trim()
+              }
+              className="w-full rounded-xl bg-violet-600
+                        px-4 py-3 font-medium text-white
+                        hover:bg-violet-700
+                        disabled:cursor-not-allowed
+                        disabled:opacity-50"
+          >
+              {saving ? "正在保存..." : "保存为新作品"}
+          </button>
+
+          {saveMessage && (
+              <p
+                  role="status"
+                  className="mt-3 text-sm text-emerald-600"
+              >
+                  {saveMessage}
+              </p>
+          )}
+
+          {saveError && (
+              <p
+                  role="alert"
+                  className="mt-3 text-sm text-red-600"
+              >
+                  {saveError}
+              </p>
+          )}
+
+          </div>
         </fieldset>
       </section>
 

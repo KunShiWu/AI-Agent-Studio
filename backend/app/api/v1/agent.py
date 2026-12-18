@@ -1,8 +1,16 @@
 
 import asyncio
 import logging
+from fastapi import Depends
 
-from fastapi import APIRouter, HTTPException
+from app.dependencies.auth import (
+    require_authenticated_request,
+)
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.dependencies.auth import (
+    require_authenticated_request,
+)
 from fastapi.responses import StreamingResponse
 
 from app.agent.factory import ForbiddenToolError
@@ -34,6 +42,9 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/v1/agent",
     tags=["智能体"],
+    dependencies=[
+        Depends(require_authenticated_request)
+    ],
 )
 
 
