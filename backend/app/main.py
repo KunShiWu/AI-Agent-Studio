@@ -1,4 +1,10 @@
+from fastapi import Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
+from fastapi.exception_handlers import (
+    request_validation_exception_handler,
+)
 from fastapi import FastAPI
 
 from app.core.config import settings
@@ -12,11 +18,37 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
+
+from app.api.v1.auth import router as auth_router
 app = FastAPI(
     title=settings.app_name,
     description="AI 智能体创作工作室后端服务",
     version=settings.app_version,
 )
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError,
+):
+
+    if request.url.path.startswith(
+        "/api/v1/auth/"
+    ):
+
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": (
+                    "认证请求格式不正确，"
+                    "请检查账号和密码格式"
+                )
+            },
+        )
+
+    return await request_validation_exception_handler(
+        request,
+        exc,
+    )
 @app.get(
     "/api/v1/health/database",
     tags=["health"],
@@ -46,7 +78,7 @@ app.include_router(chat_router)
 app.include_router(tools_router)
 app.include_router(agent_router)
 app.include_router(skills_router)
-
+app.include_router(auth_router)
 @app.get("/", tags=["系统"])
 async def root():
     return {
