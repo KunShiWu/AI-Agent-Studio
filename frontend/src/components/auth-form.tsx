@@ -1,5 +1,7 @@
 "use client";
-
+import {
+    useAuth,
+  } from "@/components/auth-provider";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
@@ -18,7 +20,7 @@ export function AuthForm({
 }: AuthFormProps) {
 
   const router = useRouter();
-
+  const { setAuthenticatedUser } = useAuth();
   const isRegister = mode === "register";
 
   const [username, setUsername] =
@@ -94,10 +96,12 @@ export function AuthForm({
 
         router.replace("/login");
 
-      } else {
+    } else {
 
+        setAuthenticatedUser(data.user);
+      
         router.replace("/studio");
-
+      
         router.refresh();
       }
 

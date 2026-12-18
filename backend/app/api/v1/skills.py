@@ -1,7 +1,11 @@
 import logging
 
 from fastapi import APIRouter, HTTPException
+from fastapi import Depends
 
+from app.dependencies.auth import (
+    require_authenticated_request,
+)
 from app.schemas.skill import (
     SkillId,
     SkillInfo,
@@ -23,6 +27,9 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/v1",
     tags=["技能"],
+    dependencies=[
+    Depends(require_authenticated_request)
+],
 )
 
 

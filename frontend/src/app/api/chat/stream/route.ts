@@ -1,9 +1,25 @@
 
 import { NextResponse } from "next/server";
-
+import {
+    authorizedHeaders,
+    clearSession,
+    jsonResponse,
+} from "@/lib/server/auth";
 
 
 export async function POST(request: Request) {
+    const authHeaders =
+        await authorizedHeaders(
+            request,
+            {
+                "Content-Type": "application/json",
+                Accept: "text/event-stream",
+            }
+        );
+
+    if (authHeaders instanceof Response) {
+        return authHeaders;
+    }
     try {
         const backendUrl = process.env.BACKEND_API_URL;
 
@@ -17,15 +33,21 @@ export async function POST(request: Request) {
             `${backendUrl}/api/v1/chat/stream`,
             {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "text/event-stream",
-                },
+
+                headers: authHeaders,
                 body,
                 cache: "no-store",
                 signal: request.signal,
             }
         );
+        if (response.status === 401) {
+            return clearSession(
+                jsonResponse(
+                    { detail: "登录已失效，请重新登录" },
+                    401,
+                )
+            );
+        }
 
         if (!response.ok) {
             return NextResponse.json(

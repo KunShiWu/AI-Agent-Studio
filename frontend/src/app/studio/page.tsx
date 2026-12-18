@@ -1,10 +1,15 @@
 import Link from "next/link";
-
+import {
+    ProtectedPage,
+  } from "@/components/protected-page";
 import AgentStudio from "@/components/agent-studio";
 
 export default function StudioPage() {
   return (
-    <main className="min-h-screen bg-slate-50 p-4 md:p-8">
+
+    <ProtectedPage>
+
+<main className="min-h-screen bg-slate-50 p-4 md:p-8">
       <div className="mx-auto max-w-7xl">
 
         <header className="mb-6">
@@ -28,5 +33,7 @@ export default function StudioPage() {
         <AgentStudio />
       </div>
     </main>
+  </ProtectedPage>
+
   );
 }

@@ -2,9 +2,12 @@
 import Link from "next/link";
 
 import ChatPanel from "@/components/chat-panel";
-
+import {
+  ProtectedPage,
+} from "@/components/protected-page";
 export default function ChatPage() {
   return (
+    <ProtectedPage>
     <main className="min-h-screen bg-slate-50 px-4 py-6">
       <div className="mx-auto mb-4 max-w-4xl">
         <Link
@@ -17,5 +20,7 @@ export default function ChatPage() {
 
       <ChatPanel />
     </main>
+    </ProtectedPage>
+
   );
 }

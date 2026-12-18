@@ -1,40 +1,53 @@
-import { NextResponse } from "next/server";
+import {
+    BACKEND_URL,
+    authorizedHeaders,
+    clearSession,
+    jsonResponse,
+} from "@/lib/server/auth";
 
-export async function GET() {
+
+export async function GET(request: Request) {
+
     try {
-        const backendUrl = process.env.BACKEND_API_URL;
 
-        if (!backendUrl) {
-            throw new Error("BACKEND_API_URL 未配置");
+        const authHeaders =
+            await authorizedHeaders(request);
+
+        if (authHeaders instanceof Response) {
+            return authHeaders;
         }
 
         const response = await fetch(
-            `${backendUrl}/api/v1/skills`,
+            `${BACKEND_URL}/api/v1/skills`,
             {
                 method: "GET",
+                headers: authHeaders,
                 cache: "no-store",
-                signal: AbortSignal.timeout(10000),
+                signal: AbortSignal.timeout(15000),
             }
         );
 
-        if (!response.ok) {
-            return NextResponse.json(
-                { message: "获取技能列表失败" },
-                { status: response.status }
+        if (response.status === 401) {
+            return clearSession(
+                jsonResponse(
+                    { detail: "登录已失效，请重新登录" },
+                    401,
+                )
             );
         }
 
         const data = await response.json();
 
-        return NextResponse.json(data, {
-            headers: {
-                "Cache-Control": "no-store",
-            },
-        });
+        return jsonResponse(
+            data,
+            response.status,
+        );
+
     } catch {
-        return NextResponse.json(
-            { message: "无法连接技能服务" },
-            { status: 503 }
+
+        return jsonResponse(
+            { detail: "无法获取技能列表" },
+            502,
         );
     }
 }

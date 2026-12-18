@@ -1,7 +1,15 @@
 
 import logging
+from fastapi import Depends
 
-from fastapi import APIRouter, HTTPException
+from app.dependencies.auth import (
+    require_authenticated_request,
+)
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.dependencies.auth import (
+    require_authenticated_request,
+)
 from langchain_core.tools import BaseTool
 
 from app.mcp_client.catalog import TOOL_CATALOG
@@ -15,6 +23,9 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/v1",
     tags=["工具"],
+    dependencies=[
+    Depends(require_authenticated_request)
+],
 )
 
 

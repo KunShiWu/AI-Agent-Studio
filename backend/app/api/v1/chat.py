@@ -1,6 +1,10 @@
 
 import logging
+from fastapi import Depends
 
+from app.dependencies.auth import (
+    require_authenticated_request,
+)
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
@@ -13,6 +17,9 @@ logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/v1",
     tags=["聊天"],
+    dependencies=[
+    Depends(require_authenticated_request)
+],
 )
 
 

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import {
+  AuthProvider,
+} from "@/components/auth-provider";
 
+import {
+  UserMenu,
+} from "@/components/user-menu";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -23,7 +29,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+  <body>
+    <AuthProvider>
+
+      <header className="flex flex-wrap items-center
+                        justify-between gap-4
+                        border-b bg-white px-6 py-4">
+
+        <h1 className="font-bold">
+          AI 智能体创作工作室
+        </h1>
+
+        <UserMenu />
+
+      </header>
+
+      {children}
+
+    </AuthProvider>
+  </body>
     </html>
   );
 }

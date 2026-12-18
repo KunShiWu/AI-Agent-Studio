@@ -1,5 +1,5 @@
 from typing import Annotated
-
+from app.db.session import AsyncSessionLocal
 import jwt
 
 from fastapi import (
@@ -95,3 +95,18 @@ async def get_current_teacher(
         )
 
     return user
+async def require_authenticated_request(
+
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(bearer_scheme),
+    ],
+
+) -> None:
+
+    async with AsyncSessionLocal() as session:
+
+        await get_current_user(
+            credentials=credentials,
+            session=session,
+        )

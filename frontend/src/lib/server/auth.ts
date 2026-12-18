@@ -1,5 +1,5 @@
 import "server-only";
-
+import { cookies } from "next/headers";
 import {
     NextRequest,
     NextResponse,
@@ -11,7 +11,7 @@ import type {
 
 
 export const BACKEND_URL =
-    process.env.BACKEND_URL ||
+    process.env.BACKEND_API_URL ||
     "http://127.0.0.1:8000";
 
 const APP_ORIGIN = new URL(
@@ -46,7 +46,7 @@ export function jsonResponse(
 
 
 export function isSameOrigin(
-    request: NextRequest,
+    request: Request,
 ): boolean {
     return (
         request.headers.get("origin")
@@ -170,4 +170,45 @@ export async function forwardAuth(
             502,
         );
     }
+}
+export async function authorizedHeaders(
+    request: Request,
+    initialHeaders?: HeadersInit,
+): Promise<Headers | NextResponse> {
+
+    if (
+        !["GET", "HEAD"].includes(request.method)
+        && !isSameOrigin(request)
+    ) {
+
+        return jsonResponse(
+            { detail: "请求来源不合法" },
+            403,
+        );
+    }
+
+    const cookieStore = await cookies();
+
+    const token = cookieStore.get(
+        SESSION_COOKIE
+    )?.value;
+
+    if (!token) {
+
+        return jsonResponse(
+            { detail: "请先登录" },
+            401,
+        );
+    }
+
+    const headers = new Headers(
+        initialHeaders
+    );
+
+    headers.set(
+        "Authorization",
+        `Bearer ${token}`
+    );
+
+    return headers;
 }
