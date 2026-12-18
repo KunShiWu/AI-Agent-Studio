@@ -6,12 +6,14 @@ import type {
     record: ToolCallRecord;
     displayName: string;
     running: boolean;
+    showDetails?: boolean;
   }
   
   export default function ToolCallCard({
     record,
     displayName,
     running,
+    showDetails = true,
   }: Props) {
     const statusText = {
       pending: running ? "等待工具结果" : "执行结果未确认",
@@ -46,51 +48,53 @@ import type {
             {statusText}
           </span>
         </div>
-  
-        <details className="mt-3">
-          <summary className="cursor-pointer text-sm text-slate-600">
+        {showDetails && (
+            <details className="mt-3">
+            <summary className="cursor-pointer text-sm text-slate-600">
             查看工具调用详情
-          </summary>
-  
-          <div className="mt-3 space-y-3">
+            </summary>
+
+            <div className="mt-3 space-y-3">
             <div>
-              <p className="mb-1 text-xs text-slate-500">
-                调用编号
-              </p>
-  
-              <p className="break-all text-xs text-slate-600">
-                {record.call_id}
-              </p>
-            </div>
-  
-            <div>
-              <p className="mb-1 text-xs text-slate-500">
-                输入参数
-              </p>
-  
-              <pre className="whitespace-pre-wrap break-all
-                              rounded-lg bg-slate-50 p-3
-                              text-xs text-slate-700">
-                {JSON.stringify(record.arguments, null, 2)}
-              </pre>
-            </div>
-  
-            {record.result !== null && (
-              <div>
                 <p className="mb-1 text-xs text-slate-500">
-                  执行结果
+                调用编号
                 </p>
-  
+
+                <p className="break-all text-xs text-slate-600">
+                {record.call_id}
+                </p>
+            </div>
+
+            <div>
+                <p className="mb-1 text-xs text-slate-500">
+                输入参数
+                </p>
+
+                <pre className="whitespace-pre-wrap break-all
+                                rounded-lg bg-slate-50 p-3
+                                text-xs text-slate-700">
+                {JSON.stringify(record.arguments, null, 2)}
+                </pre>
+            </div>
+
+            {record.result !== null && (
+                <div>
+                <p className="mb-1 text-xs text-slate-500">
+                    执行结果
+                </p>
+
                 <pre className="max-h-64 overflow-auto
                                 whitespace-pre-wrap break-all
                                 rounded-lg bg-slate-50 p-3
                                 text-xs text-slate-700">
-                  {record.result}
+                    {record.result}
                 </pre>
-              </div>
+                </div>
             )}
-          </div>
-        </details>
+            </div>
+            </details>
+        )}
+       
       </div>
     );
   }

@@ -18,6 +18,7 @@ export interface AgentConfig {
     role: string;
     system_prompt: string;
     tool_names: string[];
+    skills: SkillSelection[];
 }
 
 export interface AgentRunRequest {
@@ -43,6 +44,7 @@ export interface AgentRunResponse {
     answer: string;
     enabled_tools: string[];
     tool_calls: ToolCallRecord[];
+    loaded_skills: LoadedSkill[];
 }
 
 export type AgentStreamEvent =
@@ -53,6 +55,10 @@ export type AgentStreamEvent =
             model: string;
             enabled_tools: string[];
         };
+    }
+    | {
+        type: "skill_loaded";
+        data: LoadedSkill;
     }
     | {
         type: "delta";
@@ -83,10 +89,48 @@ export type AgentStreamEvent =
         type: "done";
         data: AgentRunResponse;
     }
+
     | {
         type: "error";
         data: {
             code: string;
             message: string;
         };
+
     };
+
+export interface SkillInfo {
+    name: string;
+    display_name: string;
+    description: string;
+    category: string;
+    icon: string;
+    version: string;
+    recommended_tools: string[];
+    steps: string[];
+    notes: string;
+}
+
+export interface SkillListResponse {
+    count: number;
+    skills: SkillInfo[];
+}
+
+export interface SkillSelection {
+    skill_id: string;
+    custom_steps: string[] | null;
+}
+
+export interface LoadedSkill {
+    skill_id: string;
+    display_name: string;
+    description: string;
+    version: string;
+    steps: string[];
+    notes: string;
+    recommended_tools: string[];
+    missing_tools: string[];
+    customized: boolean;
+}
+
+export type CreationMode = "basic" | "advanced";

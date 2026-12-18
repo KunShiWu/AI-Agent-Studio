@@ -6,7 +6,10 @@ import {
   useState,
   type FormEvent,
 } from "react";
-
+import type {
+    CreationMode,
+    LoadedSkill,
+  } from "@/lib/agent-types";
 import type {
   AgentConfig,
   AgentStreamEvent,
@@ -17,21 +20,23 @@ import type {
 
 import { streamAgent } from "@/lib/agent-stream";
 import ToolCallCard from "@/components/tool-call-card";
-
+import SkillSelector from "@/components/skill-selector";
 const CATEGORY_NAMES: Record<string, string> = {
   math: "数学计算",
   creativity: "创意创作",
   nature: "自然科学",
 };
 
+
 const INITIAL_CONFIG: AgentConfig = {
-  name: "植物探险家",
-  role: "儿童植物科普老师",
-  system_prompt:
-    "使用简单有趣的语言介绍植物知识。" +
-    "查询植物资料时使用植物百科工具。",
-  tool_names: [],
-};
+    name: "植物探险家",
+    role: "儿童植物科普老师",
+    system_prompt:
+      "使用简单有趣的语言介绍植物知识。" +
+      "查询植物资料时使用植物百科工具。",
+    tool_names: [],
+    skills: [],
+  };
 
 export default function AgentStudio() {
   const [config, setConfig] =
@@ -58,10 +63,24 @@ export default function AgentStudio() {
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState("等待运行");
   const [error, setError] = useState("");
+  const [mode, setMode] =
+  useState<CreationMode>("basic");
 
+  const [loadedSkills, setLoadedSkills] =
+  useState<LoadedSkill[]>([]);
   const controllerRef =
     useRef<AbortController | null>(null);
-
+    const invalidSkillSteps = config.skills.some(
+        (skill) =>
+          skill.custom_steps !== null &&
+          (
+            skill.custom_steps.length < 1 ||
+            skill.custom_steps.length > 12 ||
+            skill.custom_steps.some(
+              (step) => !step.trim() || step.length > 500
+            )
+          )
+      );
   // 1. 动态获取MCP工具列表
   useEffect(() => {
     const controller = new AbortController();
@@ -145,6 +164,20 @@ export default function AgentStudio() {
     event: AgentStreamEvent
   ) {
     switch (event.type) {
+        case "skill_loaded":
+        setLoadedSkills((previous) => [
+            ...previous.filter(
+            (skill) =>
+                skill.skill_id !== event.data.skill_id
+            ),
+            event.data,
+        ]);
+
+        setStatus(
+            `已加载技能：${event.data.display_name}`
+        );
+
+        break;
       case "start":
         setAgentName(event.data.agent_name);
         setModel(event.data.model);
@@ -208,6 +241,7 @@ export default function AgentStudio() {
         setAnswer(event.data.answer);
         setEnabledTools(event.data.enabled_tools);
         setToolCalls(event.data.tool_calls);
+        setLoadedSkills(event.data.loaded_skills ?? []);
         setStatus("运行完成");
         break;
     }
@@ -222,22 +256,23 @@ export default function AgentStudio() {
     const message = input.trim();
 
     if (
-      controllerRef.current ||
-      !message ||
-      !config.name.trim() ||
-      !config.role.trim() ||
-      toolsLoading ||
-      toolsError
-    ) {
-      return;
-    }
-
+        controllerRef.current ||
+        !message ||
+        !config.name.trim() ||
+        !config.role.trim() ||
+        toolsLoading ||
+        toolsError ||
+        invalidSkillSteps
+      ) {
+        return;
+      }
     const controller = new AbortController();
     controllerRef.current = controller;
 
     setQuestion(message);
     setAnswer("");
     setToolCalls([]);
+    setLoadedSkills([]);
     setEnabledTools([]);
     setError("");
     setModel("");
@@ -287,6 +322,7 @@ export default function AgentStudio() {
     setQuestion("");
     setAnswer("");
     setToolCalls([]);
+    setLoadedSkills([]);
     setEnabledTools([]);
     setError("");
     setModel("");
@@ -313,6 +349,32 @@ export default function AgentStudio() {
           disabled={running}
           className="mt-5 space-y-5 disabled:opacity-60"
         >
+        <div className="grid grid-cols-2 gap-2
+                rounded-xl bg-slate-100 p-1">
+        <button
+            type="button"
+            onClick={() => setMode("basic")}
+            className={`rounded-lg p-2 text-sm ${
+            mode === "basic"
+                ? "bg-white font-medium text-violet-600 shadow-sm"
+                : "text-slate-500"
+            }`}
+        >
+            基础模式
+        </button>
+
+        <button
+            type="button"
+            onClick={() => setMode("advanced")}
+            className={`rounded-lg p-2 text-sm ${
+            mode === "advanced"
+                ? "bg-white font-medium text-violet-600 shadow-sm"
+                : "text-slate-500"
+            }`}
+        >
+            进阶模式
+        </button>
+        </div>    
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
               智能体名称
@@ -347,7 +409,9 @@ export default function AgentStudio() {
 
           <label className="block">
             <span className="text-sm font-medium text-slate-700">
-              Prompt 提示词
+            {mode === "basic"
+            ? "你希望智能体怎样回答？"
+            : "Prompt 提示词"}
             </span>
 
             <textarea
@@ -364,7 +428,16 @@ export default function AgentStudio() {
                          text-sm text-slate-800"
             />
           </label>
-
+          <SkillSelector
+            mode={mode}
+            value={config.skills}
+            onChange={(skills) =>
+                updateConfig({ skills })
+            }
+            enabledToolNames={config.tool_names}
+            availableTools={tools}
+            disabled={running}
+            />
           <div className="border-t border-slate-200 pt-5">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-slate-800">
@@ -442,7 +515,19 @@ export default function AgentStudio() {
               ))}
             </div>
           </div>
+          {mode === "advanced" && (
+            <details>
+                <summary className="cursor-pointer text-sm text-slate-500">
+                查看智能体 JSON 配置
+                </summary>
 
+                <pre className="mt-3 whitespace-pre-wrap
+                                break-all rounded-lg bg-slate-50
+                                p-3 text-xs text-slate-700">
+                {JSON.stringify(config, null, 2)}
+                </pre>
+            </details>
+            )}
           <details>
             <summary className="cursor-pointer text-sm text-slate-500">
               查看智能体 JSON 配置
@@ -511,7 +596,67 @@ export default function AgentStudio() {
               </div>
             </div>
           )}
+        {loadedSkills.length > 0 && (
+        <div className="space-y-3">
+            <h3 className="text-sm font-medium text-slate-600">
+            已加载技能
+            </h3>
 
+            {loadedSkills.map((skill) => (
+            <div
+                key={skill.skill_id}
+                className="rounded-xl border
+                        border-violet-200
+                        bg-violet-50 p-4"
+            >
+                <div className="flex items-center justify-between">
+                <div>
+                    <p className="text-sm font-medium
+                                text-violet-700">
+                    ✨ {skill.display_name}
+                    </p>
+
+                    {mode === "advanced" && (
+                    <p className="mt-1 text-xs text-slate-500">
+                        {skill.skill_id} · v{skill.version}
+                    </p>
+                    )}
+                </div>
+
+                <span className="rounded-full bg-white
+                                px-2 py-1 text-xs
+                                text-violet-600">
+                    {skill.customized
+                    ? "自定义技能"
+                    : "默认技能"}
+                </span>
+                </div>
+
+                {mode === "advanced" && (
+                <details className="mt-3">
+                    <summary className="cursor-pointer
+                                        text-xs text-slate-600">
+                    查看实际加载的执行步骤
+                    </summary>
+
+                    <ol className="mt-3 list-decimal space-y-2
+                                pl-5 text-xs text-slate-700">
+                    {skill.steps.map((step, index) => (
+                        <li key={index}>{step}</li>
+                    ))}
+                    </ol>
+                </details>
+                )}
+
+                {skill.missing_tools.length > 0 && (
+                <p className="mt-3 text-xs text-amber-700">
+                    部分推荐工具未装配。
+                </p>
+                )}
+            </div>
+            ))}
+        </div>
+        )}
           {toolCalls.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-slate-600">
@@ -527,6 +672,7 @@ export default function AgentStudio() {
                       (tool) => tool.name === record.name
                     )?.display_name ?? record.name
                   }
+                  showDetails={mode === "advanced"}
                   running={running}
                 />
               ))}
@@ -611,7 +757,8 @@ export default function AgentStudio() {
                   !config.name.trim() ||
                   !config.role.trim() ||
                   toolsLoading ||
-                  Boolean(toolsError)
+                  Boolean(toolsError)||
+                  invalidSkillSteps
                 }
                 className="rounded-lg bg-blue-600 px-5
                            py-2 text-sm text-white
@@ -619,7 +766,13 @@ export default function AgentStudio() {
                            disabled:opacity-50"
               >
                 运行智能体 ↑
+                {invalidSkillSteps && (
+                <p className="mt-2 text-xs text-red-500">
+                    请检查技能执行步骤，步骤不能为空。
+                </p>
+                )} 
               </button>
+              
             )}
           </div>
 
