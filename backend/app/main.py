@@ -6,7 +6,7 @@ from app.core.config import settings
 from app.api.v1.chat import router as chat_router
 from app.api.v1.tools import router as tools_router
 from app.api.v1.agent import router as agent_router
-
+from app.api.v1.skills import router as skills_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -19,7 +19,7 @@ app = FastAPI(
 app.include_router(chat_router)
 app.include_router(tools_router)
 app.include_router(agent_router)
-
+app.include_router(skills_router)
 
 @app.get("/", tags=["系统"])
 async def root():
