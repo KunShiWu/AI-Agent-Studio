@@ -4,8 +4,8 @@ from typing import Any
 
 from langchain.agents import create_agent
 from langchain_core.tools import BaseTool
-from langchain_core.messages import HumanMessage
-
+from app.agent.memory import build_agent_messages
+from app.schemas.agent import AgentHistoryTurn
 from app.llm.provider import get_chat_model
 from app.services.chat_service import DEFAULT_SYSTEM_PROMPT
 
@@ -34,19 +34,17 @@ def create_studio_agent(
 async def run_agent(
     agent,
     message: str,
+    history: Sequence[AgentHistoryTurn] | None = None,
 ) -> dict[str, Any]:
-    """运行Agent并返回完整的执行状态。"""
 
-    message = message.strip()
-
-    if not message:
-        raise ValueError("用户消息不能为空")
+    """运行包含短期记忆的Agent。"""
 
     result = await agent.ainvoke(
         {
-            "messages": [
-                HumanMessage(content=message)
-            ]
+            "messages": build_agent_messages(
+                message,
+                history,
+            )
         },
         config={
             "recursion_limit": 20,

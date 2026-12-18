@@ -21,9 +21,23 @@ export interface AgentConfig {
     skills: SkillSelection[];
 }
 
+export interface AgentHistoryTurn {
+
+    question: string;
+
+    answer: string;
+
+}
+
+
 export interface AgentRunRequest {
+
     config: AgentConfig;
+
     message: string;
+
+    history?: AgentHistoryTurn[];
+
 }
 
 export interface ToolCallRecord {
@@ -54,6 +68,7 @@ export type AgentStreamEvent =
             agent_name: string;
             model: string;
             enabled_tools: string[];
+            history_turns?: number;
         };
     }
     | {

@@ -91,6 +91,7 @@ async def run_configured_agent(
     result = await run_agent(
         instance.agent,
         request.message,
+        request.history,
     )
 
     # 3. 保留原始执行状态

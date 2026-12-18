@@ -4,14 +4,21 @@ import {
   useEffect,
   useRef,
   useState,
+  useMemo,
   type FormEvent,
 } from "react";
+
+import {
+  buildMemoryHistory,
+  MAX_MEMORY_TURNS,
+} from "@/lib/agent-memory";
 import type {
     CreationMode,
     LoadedSkill,
   } from "@/lib/agent-types";
   import type {
     AgentConfig,
+    AgentHistoryTurn,
     AgentWorkSaveRequest,
     AgentWorkResponse,
     AgentStreamEvent,
@@ -72,7 +79,28 @@ const INITIAL_CONFIG: AgentConfig = {
   const [input, setInput] = useState("");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
+  const [chatHistory, setChatHistory] =
+  useState<AgentHistoryTurn[]>([]);
 
+const [memoryEnabled, setMemoryEnabled] =
+  useState(true);
+
+const [currentTurnCommitted, setCurrentTurnCommitted] =
+  useState(false);
+
+const [receivedHistoryTurns, setReceivedHistoryTurns] =
+  useState<number | null>(null);
+
+const memoryHistory = useMemo(
+  () => memoryEnabled
+    ? buildMemoryHistory(chatHistory)
+    : [],
+  [chatHistory, memoryEnabled]
+);
+
+const previousTurns = currentTurnCommitted
+  ? chatHistory.slice(0, -1)
+  : chatHistory;
   const [model, setModel] = useState("");
   const [agentName, setAgentName] = useState("");
 
@@ -207,12 +235,17 @@ const INITIAL_CONFIG: AgentConfig = {
         );
 
         break;
-      case "start":
-        setAgentName(event.data.agent_name);
-        setModel(event.data.model);
-        setEnabledTools(event.data.enabled_tools);
-        setStatus("智能体正在处理任务");
-        break;
+        case "start":
+          setReceivedHistoryTurns(
+            event.data.history_turns ?? null
+          );
+        
+          setAgentName(event.data.agent_name);
+          setModel(event.data.model);
+          setEnabledTools(event.data.enabled_tools);
+          setStatus("智能体正在处理任务");
+        
+          break;
 
       case "delta":
         setAnswer(
@@ -386,6 +419,8 @@ const INITIAL_CONFIG: AgentConfig = {
 
     setQuestion(message);
     setAnswer("");
+    setCurrentTurnCommitted(false);
+    setReceivedHistoryTurns(null);
     setToolCalls([]);
     setLoadedSkills([]);
     setEnabledTools([]);
@@ -397,14 +432,29 @@ const INITIAL_CONFIG: AgentConfig = {
     setInput("");
 
     try {
-      await streamAgent(
+      const result = await streamAgent(
         {
           config,
           message,
+          history: memoryHistory,
         },
         handleAgentEvent,
         controller.signal
       );
+    
+    
+      if (!controller.signal.aborted) {
+
+        setChatHistory((previous) => [
+          ...previous,
+          {
+            question: message,
+            answer: result.answer,
+          },
+        ]);
+      
+        setCurrentTurnCommitted(true);
+      }
     } catch (error) {
       if (controller.signal.aborted) {
         setStatus("已停止运行");
@@ -433,9 +483,13 @@ const INITIAL_CONFIG: AgentConfig = {
     if (controllerRef.current) {
       return;
     }
-
+  
     setQuestion("");
     setAnswer("");
+    setChatHistory([]);
+    setReceivedHistoryTurns(null);
+    setCurrentTurnCommitted(false);
+    setInput("");
     setToolCalls([]);
     setLoadedSkills([]);
     setEnabledTools([]);
@@ -444,7 +498,6 @@ const INITIAL_CONFIG: AgentConfig = {
     setAgentName("");
     setStatus("等待运行");
   }
-
   return (
     <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
 
@@ -738,20 +791,111 @@ const INITIAL_CONFIG: AgentConfig = {
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={running}
-            onClick={clearResult}
-            className="rounded-lg border border-slate-200
-                       px-3 py-2 text-sm text-slate-600
-                       disabled:opacity-50"
-          >
-            清空记录
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+
+<label className="flex items-center gap-2
+                  text-sm text-slate-600">
+
+    <input
+        type="checkbox"
+        checked={memoryEnabled}
+        disabled={running}
+
+        onChange={(event) =>
+            setMemoryEnabled(
+                event.target.checked
+            )
+        }
+
+        className="accent-violet-600"
+    />
+
+    短期记忆
+
+</label>
+
+<button
+    type="button"
+    disabled={running}
+    onClick={clearResult}
+    className="rounded-lg border border-slate-200
+               px-3 py-2 text-sm text-slate-600
+               disabled:opacity-50"
+>
+    清空对话
+</button>
+
+</div>
         </header>
 
         <div className="flex-1 space-y-5 p-5">
+        <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
 
+<p>
+  本次会话已完成 {chatHistory.length} 轮问答。
+</p>
+
+<p className="mt-1">
+  {memoryEnabled
+    ? `下一轮可携带 ${memoryHistory.length}/${MAX_MEMORY_TURNS} 轮历史`
+    : "短期记忆已关闭，下次提问不携带历史问答"}
+</p>
+
+{mode === "advanced" && receivedHistoryTurns !== null && (
+  <p className="mt-1 text-violet-700">
+    最近一次运行后端已接收 {receivedHistoryTurns} 轮历史
+    （{receivedHistoryTurns * 2} 条历史消息）。
+  </p>
+)}
+
+</div>
+
+
+{previousTurns.map((turn, index) => (
+
+<div
+    key={index}
+    className="space-y-3 border-b
+               border-slate-100 pb-5"
+>
+
+    {/* 历史用户消息 */}
+
+    <div className="flex justify-end">
+
+        <div className="max-w-[90%]
+                        whitespace-pre-wrap
+                        break-words rounded-2xl
+                        bg-blue-600 p-3 text-white">
+
+            {turn.question}
+
+        </div>
+
+    </div>
+
+
+    {/* 历史智能体回答 */}
+
+    <div className="rounded-xl bg-slate-50 p-4">
+
+        <p className="mb-2 text-sm font-medium
+                      text-slate-700">
+            智能体回答
+        </p>
+
+        <p className="whitespace-pre-wrap
+                      break-words text-slate-800">
+
+            {turn.answer}
+
+        </p>
+
+    </div>
+
+</div>
+
+))}
           {!question && (
             <div className="rounded-xl bg-slate-50 p-8 text-center">
               <div className="text-5xl">🤖</div>
@@ -958,7 +1102,7 @@ const INITIAL_CONFIG: AgentConfig = {
           </div>
 
           <p className="mt-3 text-center text-xs text-slate-400">
-            当前为单轮调试模式，AI生成内容需要核实。
+            记忆仅保留在当前页面，AI 生成内容需要核实。
           </p>
         </form>
       </section>

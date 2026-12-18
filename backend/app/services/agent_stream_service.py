@@ -8,9 +8,10 @@ from contextlib import aclosing
 from langchain_core.messages import (
     AIMessage,
     AIMessageChunk,
-    HumanMessage,
     ToolMessage,
 )
+
+from app.agent.memory import build_agent_messages
 
 from app.agent.factory import (
     build_agent,
@@ -58,6 +59,7 @@ async def stream_configured_agent(
                     "agent_name": instance.config.name,
                     "model": settings.llm_model,
                     "enabled_tools": enabled_tools,
+                    "history_turns": len(request.history),
                 },
             )
             # 发送实际加载的技能信息
@@ -79,11 +81,10 @@ async def stream_configured_agent(
             # 4. 创建Agent流式执行器
             events = instance.agent.astream(
                 {
-                    "messages": [
-                        HumanMessage(
-                            content=request.message
-                        )
-                    ]
+                    "messages": build_agent_messages(
+                        request.message,
+                        request.history,
+                    )
                 },
                 config={
                     "recursion_limit": 20,
@@ -94,7 +95,6 @@ async def stream_configured_agent(
                     "values",
                 ],
             )
-
             async with aclosing(events) as stream:
 
                 async for mode, data in stream:
