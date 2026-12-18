@@ -29,8 +29,10 @@ export default function Home() {
             </span>
           ))}
         </div>
-
-        <BackendStatus />
+            <div>
+            <BackendStatus />
+            </div>
+        <div>
         <Link
         href="/chat"
         className="mt-6 inline-block rounded-xl bg-blue-600
@@ -39,7 +41,21 @@ export default function Home() {
       >
         开始 AI 聊天
       </Link>
+        </div>
+        <div>
+        <Link
+        href="/studio"
+        className="mt-3 block rounded-xl bg-indigo-600
+                  px-6 py-3 font-medium text-white
+                  hover:bg-indigo-700"
+      >
+        开始创作智能体
+      </Link>
+        </div>
+      
       </div>
+
+      
     </main>
   );
 }
