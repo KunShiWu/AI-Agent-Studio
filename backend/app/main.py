@@ -5,6 +5,9 @@ from fastapi.responses import JSONResponse
 from fastapi.exception_handlers import (
     request_validation_exception_handler,
 )
+from app.api.v1.agent_works import (
+    router as agent_works_router,
+)
 from fastapi import FastAPI
 
 from app.core.config import settings
@@ -79,6 +82,8 @@ app.include_router(tools_router)
 app.include_router(agent_router)
 app.include_router(skills_router)
 app.include_router(auth_router)
+app.include_router(agent_works_router)
+
 @app.get("/", tags=["系统"])
 async def root():
     return {
