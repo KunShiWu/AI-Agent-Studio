@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Link from "next/link";
 import {
   AuthProvider,
 } from "@/components/auth-provider";
@@ -39,7 +40,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <h1 className="font-bold">
           AI 智能体创作工作室
         </h1>
+        <nav className="flex flex-wrap items-center
+                gap-4 text-sm">
 
+    <Link
+        href="/studio"
+        className="text-slate-600
+                   hover:text-violet-600"
+    >
+        创作工作室
+    </Link>
+
+    <Link
+        href="/my-agents"
+        className="text-slate-600
+                   hover:text-violet-600"
+    >
+        我的智能体
+    </Link>
+
+</nav>
         <UserMenu />
 
       </header>
