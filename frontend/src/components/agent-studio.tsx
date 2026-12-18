@@ -43,9 +43,21 @@ const INITIAL_CONFIG: AgentConfig = {
     skills: [],
   };
 
-export default function AgentStudio() {
-  const [config, setConfig] =
-    useState<AgentConfig>(INITIAL_CONFIG);
+  export default function AgentStudio({
+    initialWork,
+}: {
+    initialWork?: AgentWorkResponse;
+}) {
+
+    const [config, setConfig] =
+        useState<AgentConfig>(
+            initialWork?.config ?? INITIAL_CONFIG
+        );
+
+    const [workId, setWorkId] =
+        useState<string | null>(
+            initialWork?.id ?? null
+        );
 
   const [tools, setTools] = useState<ToolInfo[]>([]);
   const [toolsLoading, setToolsLoading] = useState(true);
@@ -75,7 +87,9 @@ export default function AgentStudio() {
   const [status, setStatus] = useState("等待运行");
   const [error, setError] = useState("");
   const [mode, setMode] =
-  useState<CreationMode>("basic");
+  useState<CreationMode>(
+      initialWork?.creation_mode ?? "basic"
+  );
 
   const [loadedSkills, setLoadedSkills] =
   useState<LoadedSkill[]>([]);
@@ -92,6 +106,13 @@ export default function AgentStudio() {
             )
           )
       );
+      const unavailableToolNames =
+    config.tool_names.filter(
+        (name) =>
+            !tools.some(
+                (tool) => tool.name === name
+            )
+    );
   // 1. 动态获取MCP工具列表
   useEffect(() => {
     const controller = new AbortController();
@@ -114,16 +135,6 @@ export default function AgentStudio() {
           setTools(data.tools);
           setToolsError("");
 
-          const availableNames = new Set(
-            data.tools.map((tool) => tool.name)
-          );
-
-          setConfig((previous) => ({
-            ...previous,
-            tool_names: previous.tool_names.filter(
-              (name) => availableNames.has(name)
-            ),
-          }));
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -266,6 +277,7 @@ export default function AgentStudio() {
         !config.role.trim() ||
         toolsLoading ||
         toolsError ||
+        unavailableToolNames.length > 0 ||
         invalidSkillSteps
     ) {
         return;
@@ -277,15 +289,23 @@ export default function AgentStudio() {
 
     try {
 
+        const isEditing = workId !== null;
+
         const payload: AgentWorkSaveRequest = {
             config,
             creation_mode: mode,
         };
 
         const response = await fetch(
-            "/api/agents",
+
+            isEditing
+                ? `/api/agents/${workId}`
+                : "/api/agents",
+
             {
-                method: "POST",
+                method: isEditing
+                    ? "PUT"
+                    : "POST",
 
                 headers: {
                     "Content-Type": "application/json",
@@ -308,8 +328,16 @@ export default function AgentStudio() {
 
         const work: AgentWorkResponse = data;
 
+        setWorkId(work.id);
+
+        setConfig(work.config);
+
+        setMode(work.creation_mode);
+
         setSaveMessage(
-            `已创建作品：${work.config.name}`
+            isEditing
+                ? `已更新作品：${work.config.name}`
+                : `已创建作品：${work.config.name}`
         );
 
     } catch (err) {
@@ -323,7 +351,6 @@ export default function AgentStudio() {
     } finally {
 
         setSaving(false);
-
     }
 }
   // 6. 运行智能体
@@ -341,6 +368,8 @@ export default function AgentStudio() {
         !config.role.trim() ||
         toolsLoading ||
         toolsError ||
+        saving ||
+        unavailableToolNames.length > 0 ||
         invalidSkillSteps
       ) {
         return;
@@ -553,7 +582,29 @@ export default function AgentStudio() {
                 {toolsError}
               </p>
             )}
+{!toolsLoading &&
+    !toolsError &&
+    unavailableToolNames.map((name) => (
 
+        <div
+            key={name}
+            className="mt-3 rounded-lg bg-amber-50
+                       p-3 text-xs text-amber-700"
+        >
+
+            工具 {name} 当前不可用。
+
+            <button
+                type="button"
+                onClick={() => toggleTool(name)}
+                className="ml-2 underline"
+            >
+                移除
+            </button>
+
+        </div>
+
+    ))}
             <div className="mt-4 space-y-3">
               {tools.map((tool) => (
                 <label
@@ -623,6 +674,7 @@ export default function AgentStudio() {
                   running ||
                   toolsLoading ||
                   !!toolsError ||
+                  unavailableToolNames.length > 0 ||
                   invalidSkillSteps ||
                   !config.name.trim() ||
                   !config.role.trim()
@@ -633,7 +685,11 @@ export default function AgentStudio() {
                         disabled:cursor-not-allowed
                         disabled:opacity-50"
           >
-              {saving ? "正在保存..." : "保存为新作品"}
+             {saving
+        ? "正在保存..."
+        : workId
+            ? "保存修改"
+            : "保存为新作品"}
           </button>
 
           {saveMessage && (
@@ -874,6 +930,8 @@ export default function AgentStudio() {
                   !config.role.trim() ||
                   toolsLoading ||
                   Boolean(toolsError)||
+                  saving ||
+                  unavailableToolNames.length > 0 ||
                   invalidSkillSteps
                 }
                 className="rounded-lg bg-blue-600 px-5

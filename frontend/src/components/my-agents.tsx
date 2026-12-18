@@ -33,7 +33,11 @@ export default function MyAgents() {
 
     const [reloadCount, setReloadCount] =
         useState(0);
-
+    const [deletingId, setDeletingId] =
+        useState<string | null>(null);
+    
+    const [deleteError, setDeleteError] =
+        useState("");
 
     // 1. 获取智能体作品列表
 
@@ -138,6 +142,7 @@ export default function MyAgents() {
         setError("");
 
         setPage(nextPage);
+        setDeleteError("");
     }
 
 
@@ -152,9 +157,82 @@ export default function MyAgents() {
         setReloadCount(
             (previous) => previous + 1
         );
+        setDeleteError("");
     }
 
-
+    async function handleDelete(
+        work: AgentWorkResponse
+    ) {
+    
+        if (deletingId || loading) {
+            return;
+        }
+    
+        const confirmed = window.confirm(
+            `确定删除“${work.config.name}”吗？删除后无法恢复。`
+        );
+    
+        if (!confirmed) {
+            return;
+        }
+    
+        setDeletingId(work.id);
+    
+        setDeleteError("");
+    
+        try {
+    
+            const response = await fetch(
+                `/api/agents/${work.id}`,
+                {
+                    method: "DELETE",
+                }
+            );
+    
+            if (response.status === 401) {
+    
+                router.replace("/login");
+    
+                return;
+            }
+    
+            if (!response.ok) {
+    
+                const data = await response
+                    .json()
+                    .catch(() => null);
+    
+                throw new Error(
+                    typeof data?.detail === "string"
+                        ? data.detail
+                        : "删除智能体失败"
+                );
+            }
+    
+            // 删除最后一条作品时返回上一页
+    
+            if (works.length === 1 && page > 0) {
+    
+                changePage(page - 1);
+    
+            } else {
+    
+                reloadWorks();
+            }
+    
+        } catch (err) {
+    
+            setDeleteError(
+                err instanceof Error
+                    ? err.message
+                    : "删除失败，请重试"
+            );
+    
+        } finally {
+    
+            setDeletingId(null);
+        }
+    }
     // 4. 页面渲染
 
     return (
@@ -185,7 +263,7 @@ export default function MyAgents() {
 
                     <button
                         type="button"
-                        disabled={loading}
+                        disabled={loading|| deletingId !== null}
                         onClick={reloadWorks}
                         className="rounded-xl border
                                    bg-white px-4 py-2
@@ -210,7 +288,19 @@ export default function MyAgents() {
 
 
             {/* 加载状态 */}
+            {deleteError && (
 
+                <p
+                    role="alert"
+                    className="mb-4 rounded-xl bg-red-50
+                            p-4 text-red-700"
+                >
+
+                    {deleteError}
+
+                </p>
+
+                )}
             {loading ? (
 
                 <p
@@ -372,7 +462,33 @@ export default function MyAgents() {
                                 ).toLocaleString("zh-CN")}
 
                             </p>
+                            <div className="mt-4 flex gap-2">
 
+                            <Link
+                                href={`/studio/${work.id}`}
+                                className="flex-1 rounded-lg bg-violet-600
+                                        px-3 py-2 text-center
+                                        text-sm text-white"
+                            >
+                                继续编辑
+                            </Link>
+
+                            <button
+                                type="button"
+                                disabled={deletingId !== null || loading}
+                                onClick={() => void handleDelete(work)}
+                                className="rounded-lg border border-red-200
+                                        px-3 py-2 text-sm text-red-600
+                                        disabled:opacity-50"
+                            >
+
+                                {deletingId === work.id
+                                    ? "正在删除..."
+                                    : "删除"}
+
+                            </button>
+
+                            </div>
                         </article>
 
                     ))}
@@ -391,7 +507,7 @@ export default function MyAgents() {
 
                     <button
                         type="button"
-                        disabled={loading || page === 0}
+                        disabled={loading || page === 0|| deletingId !== null}
                         onClick={() => changePage(page - 1)}
                         className="rounded-lg border
                                    bg-white px-4 py-2
@@ -411,7 +527,8 @@ export default function MyAgents() {
                         disabled={
                             loading ||
                             !!error ||
-                            !hasNext
+                            !hasNext|| 
+                            deletingId !== null
                         }
                         onClick={() => changePage(page + 1)}
                         className="rounded-lg border
