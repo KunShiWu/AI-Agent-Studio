@@ -6,3 +6,8 @@ langchain-deepseek
 langchain-mcp-adapters==0.3.2
 mcp>=1.28,<2
 PyYAML>=6,<7
+
+sqlalchemy[asyncio]>=2.0,<3
+asyncpg
+alembic
+pydantic-settings
