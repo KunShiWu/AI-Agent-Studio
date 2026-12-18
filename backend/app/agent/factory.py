@@ -62,25 +62,24 @@ class AgentInstance:
     enabled_tools: list[str]
 
     loaded_skills: list[LoadedSkill]
-
-
-def build_system_prompt(
+@dataclass
+class PreparedAgent:
+    tools: list[Any]
+    enabled_tools: list[str]
+    loaded_skills: list[LoadedSkill]
+def build_student_prompt(
     config: AgentConfig,
     enabled_tools: list[str],
     loaded_skills: list[LoadedSkill] | None = None,
 ) -> str:
-    """组合平台规则、学生配置和已加载技能。"""
-
     loaded_skills = loaded_skills or []
 
-    # 1. 实际工具列表
     tool_description = (
         "、".join(enabled_tools)
         if enabled_tools
         else "无"
     )
 
-    # 2. 学生角色配置
     student_config = json.dumps(
         {
             "name": config.name,
@@ -88,9 +87,9 @@ def build_system_prompt(
             "system_prompt": config.system_prompt,
         },
         ensure_ascii=False,
+        indent=2,
     )
 
-    # 3. 构建技能内容
     skill_content = json.dumps(
         [
             skill.model_dump(mode="json")
@@ -100,82 +99,83 @@ def build_system_prompt(
         indent=2,
     )
 
-    # 4. 组合完整系统提示词
-    return "\n\n".join(
-        [
-            DEFAULT_SYSTEM_PROMPT,
-
-            "以下平台规则始终适用：\n"
-            + AGENT_TOOL_RULES,
-
-            SKILL_USAGE_RULES,
-
-            f"当前实际装配工具：{tool_description}",
-
-            "以下为学生自定义配置。"
-            "仅在不违反平台规则时遵循：\n"
-            + student_config,
-
-            "以下为当前智能体已加载的技能。"
-            "请根据任务选择相关技能作为执行指导，"
-            "并保留技能注意事项：\n"
-            + skill_content,
-        ]
-    )
+    return "\n\n".join([
+        f"当前实际装配工具：{tool_description}",
+        "以下为学生自定义配置。仅在不违反平台规则时遵循：\n"
+        + student_config,
+        "以下为当前智能体已加载的技能。"
+        "请根据任务选择相关技能作为执行指导，"
+        "并保留技能注意事项：\n"
+        + skill_content,
+    ])
 
 
-async def build_agent(
+def build_system_prompt(
     config: AgentConfig,
-) -> AgentInstance:
-    """根据配置动态创建Agent。"""
+    enabled_tools: list[str],
+    loaded_skills: list[LoadedSkill] | None = None,
+) -> str:
+    return "\n\n".join([
+        DEFAULT_SYSTEM_PROMPT,
+        "以下平台规则始终适用：\n" + AGENT_TOOL_RULES,
+        SKILL_USAGE_RULES,
+        build_student_prompt(
+            config=config,
+            enabled_tools=enabled_tools,
+            loaded_skills=loaded_skills,
+        ),
+    ])
+async def prepare_agent(
+    config: AgentConfig,
+) -> PreparedAgent:
 
-    # 1. 检查平台工具白名单
     forbidden_names = (
-        set(config.tool_names)
-        - ALLOWED_TOOL_NAMES
+        set(config.tool_names) - ALLOWED_TOOL_NAMES
     )
 
     if forbidden_names:
-
         raise ForbiddenToolError(
             "包含未授权工具："
             + ", ".join(sorted(forbidden_names))
         )
 
-    # 2. 加载学生选择的工具
-    tools = await get_selected_tools(
-        config.tool_names
-    )
+    tools = await get_selected_tools(config.tool_names)
 
-    enabled_tools = [
-        tool.name
-        for tool in tools
-    ]
+    enabled_tools = [tool.name for tool in tools]
 
-    # 3. 解析和加载学生选择的技能
     loaded_skills = await asyncio.to_thread(
         resolve_skills,
         config.skills,
         enabled_tools,
     )
 
-    # 4. 组装完整系统提示词
-    system_prompt = build_system_prompt(
-        config=config,
+    return PreparedAgent(
+        tools=tools,
         enabled_tools=enabled_tools,
         loaded_skills=loaded_skills,
     )
 
-    # 5. 创建Agent
+
+async def build_agent(
+    config: AgentConfig,
+) -> AgentInstance:
+
+    prepared = await prepare_agent(config)
+
+    system_prompt = build_system_prompt(
+        config=config,
+        enabled_tools=prepared.enabled_tools,
+        loaded_skills=prepared.loaded_skills,
+    )
+
     agent = create_studio_agent(
-        tools=tools,
+        tools=prepared.tools,
         system_prompt=system_prompt,
     )
 
-    # 6. 返回智能体实例
     return AgentInstance(
         agent=agent,
         config=config,
-        enabled_tools=enabled_tools,
-        loaded_skills=loaded_skills,
+        enabled_tools=prepared.enabled_tools,
+        loaded_skills=prepared.loaded_skills,
     )

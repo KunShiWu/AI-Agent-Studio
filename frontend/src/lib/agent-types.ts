@@ -134,3 +134,10 @@ export interface LoadedSkill {
 }
 
 export type CreationMode = "basic" | "advanced";
+
+export interface AgentPreviewResponse {
+    agent_name: string;
+    prompt_preview: string;
+    enabled_tools: string[];
+    loaded_skills: LoadedSkill[];
+}

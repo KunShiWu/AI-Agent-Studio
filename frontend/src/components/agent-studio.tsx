@@ -21,6 +21,9 @@ import type {
 import { streamAgent } from "@/lib/agent-stream";
 import ToolCallCard from "@/components/tool-call-card";
 import SkillSelector from "@/components/skill-selector";
+import { PromptPreview } from "@/components/prompt-preview";
+
+
 const CATEGORY_NAMES: Record<string, string> = {
   math: "数学计算",
   creativity: "创意创作",
@@ -516,6 +519,12 @@ export default function AgentStudio() {
             </div>
           </div>
           {mode === "advanced" && (
+            <PromptPreview
+                config={config}
+                disabled={running}
+            />
+            )}
+          {mode === "advanced" && (
             <details>
                 <summary className="cursor-pointer text-sm text-slate-500">
                 查看智能体 JSON 配置
@@ -528,17 +537,7 @@ export default function AgentStudio() {
                 </pre>
             </details>
             )}
-          <details>
-            <summary className="cursor-pointer text-sm text-slate-500">
-              查看智能体 JSON 配置
-            </summary>
 
-            <pre className="mt-3 whitespace-pre-wrap
-                            break-all rounded-lg bg-slate-50
-                            p-3 text-xs text-slate-700">
-              {JSON.stringify(config, null, 2)}
-            </pre>
-          </details>
         </fieldset>
       </section>
 

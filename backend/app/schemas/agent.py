@@ -80,7 +80,11 @@ class ToolCallRecord(BaseModel):
         "error",
         "not_executed",
     ] = "not_executed"
-
+class AgentPreviewResponse(BaseModel):
+    agent_name: str
+    prompt_preview: str
+    enabled_tools: list[str]
+    loaded_skills: list[LoadedSkill]
 
 class AgentRunResponse(BaseModel):
     """智能体运行响应。"""
@@ -94,3 +98,7 @@ class AgentRunResponse(BaseModel):
     enabled_tools: list[str]
 
     tool_calls: list[ToolCallRecord]
+
+    loaded_skills: list[LoadedSkill] = Field(
+        default_factory=list,
+    )
