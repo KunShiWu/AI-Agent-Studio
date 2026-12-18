@@ -79,13 +79,25 @@ async def stream_configured_agent(
             has_partial_text = False
 
             # 4. 创建Agent流式执行器
-            events = instance.agent.astream(
+# 4. 构建当前任务的问答上下文
+            agent_messages = build_agent_messages(
+                request.message,
+                request.history,
+            )
+
+            yield format_sse(
+                "context_ready",
                 {
-                    "messages": build_agent_messages(
-                        request.message,
-                        request.history,
-                    )
+                    "history_turns": (len(agent_messages) - 1) // 2,
+                    "message_count": len(agent_messages),
                 },
+            )
+
+            model_round = 0
+
+            # 创建Agent流式执行器
+            events = instance.agent.astream(
+                {"messages": agent_messages},
                 config={
                     "recursion_limit": 20,
                 },
@@ -153,7 +165,19 @@ async def stream_configured_agent(
 
                                 # 模型生成工具调用请求
                                 if isinstance(message, AIMessage):
+                                    if node_name == "model":
+                                        model_round += 1
 
+                                        yield format_sse(
+                                            "model_step",
+                                            {
+                                                "round": model_round,
+                                                "tool_calls": len(message.tool_calls),
+                                                "invalid_tool_calls": len(
+                                                    message.invalid_tool_calls
+                                                ),
+                                            },
+                                        )    
                                     if message.tool_calls and has_partial_text:
 
                                         yield format_sse(

@@ -72,6 +72,21 @@ export type AgentStreamEvent =
         };
     }
     | {
+        type: "context_ready";
+        data: {
+            history_turns: number;
+            message_count: number;
+        };
+    }
+    | {
+        type: "model_step";
+        data: {
+            round: number;
+            tool_calls: number;
+            invalid_tool_calls: number;
+        };
+    }
+    | {
         type: "skill_loaded";
         data: LoadedSkill;
     }

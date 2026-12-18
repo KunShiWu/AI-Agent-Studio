@@ -12,6 +12,13 @@ import {
   buildMemoryHistory,
   MAX_MEMORY_TURNS,
 } from "@/lib/agent-memory";
+
+import {
+  eventToTrace,
+  type RunTraceItem,
+} from "@/lib/agent-trace";
+
+import AgentRunTrace from "@/components/agent-run-trace";
 import type {
     CreationMode,
     LoadedSkill,
@@ -116,15 +123,17 @@ const previousTurns = currentTurnCommitted
     
     const [saveError, setSaveError] =
         useState("");
-  const [running, setRunning] = useState(false);
-  const [status, setStatus] = useState("等待运行");
-  const [error, setError] = useState("");
-  const [mode, setMode] =
-  useState<CreationMode>(
-      initialWork?.creation_mode ??
-      initialMode ??
-      "basic"
-  );
+    const [runTrace, setRunTrace] =
+        useState<RunTraceItem[]>([]);
+    const [running, setRunning] = useState(false);
+    const [status, setStatus] = useState("等待运行");
+    const [error, setError] = useState("");
+    const [mode, setMode] =
+        useState<CreationMode>(
+            initialWork?.creation_mode ??
+            initialMode ??
+            "basic"
+        );
 
   const [loadedSkills, setLoadedSkills] =
   useState<LoadedSkill[]>([]);
@@ -220,6 +229,14 @@ const previousTurns = currentTurnCommitted
   function handleAgentEvent(
     event: AgentStreamEvent
   ) {
+    const traceItem = eventToTrace(event);
+
+if (traceItem) {
+  setRunTrace((previous) => [
+    ...previous,
+    traceItem,
+  ]);
+}
     switch (event.type) {
         case "skill_loaded":
         setLoadedSkills((previous) => [
@@ -427,6 +444,12 @@ const previousTurns = currentTurnCommitted
     setError("");
     setModel("");
     setAgentName(config.name);
+    setRunTrace([
+      {
+        title: "发起智能体运行请求",
+        tone: "info",
+      },
+    ]);
     setRunning(true);
     setStatus("正在初始化智能体");
     setInput("");
@@ -456,17 +479,40 @@ const previousTurns = currentTurnCommitted
         setCurrentTurnCommitted(true);
       }
     } catch (error) {
+
       if (controller.signal.aborted) {
+    
         setStatus("已停止运行");
+    
+        setRunTrace((previous) => [
+          ...previous,
+          {
+            title: "已停止等待运行结果",
+            tone: "stopped",
+          },
+        ]);
+    
       } else {
+    
         setError(
           error instanceof Error
             ? error.message
             : "智能体运行失败"
         );
-
+    
         setStatus("运行失败");
+    
+        setRunTrace((previous) => [
+          ...previous,
+          {
+            title: "智能体运行失败",
+            detail: "请查看页面错误提示后重试",
+            tone: "error",
+          },
+        ]);
+    
       }
+    
     } finally {
       controllerRef.current = null;
       setRunning(false);
@@ -496,6 +542,7 @@ const previousTurns = currentTurnCommitted
     setError("");
     setModel("");
     setAgentName("");
+    setRunTrace([]);
     setStatus("等待运行");
   }
   return (
@@ -919,6 +966,12 @@ const previousTurns = currentTurnCommitted
               </div>
             </div>
           )}
+        {mode === "advanced" && (
+          <AgentRunTrace
+            items={runTrace}
+            running={running}
+          />
+        )}
         {loadedSkills.length > 0 && (
         <div className="space-y-3">
             <h3 className="text-sm font-medium text-slate-600">
