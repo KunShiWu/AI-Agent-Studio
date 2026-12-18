@@ -97,6 +97,7 @@ async def run_configured_agent(
     return {
         "agent_name": instance.config.name,
         "enabled_tools": instance.enabled_tools,
+        "loaded_skills": instance.loaded_skills,
         "messages": result["messages"],
     }
 
@@ -142,4 +143,5 @@ async def execute_agent(
         answer=answer,
         enabled_tools=result["enabled_tools"],
         tool_calls=tool_records,
+        loaded_skills=result["loaded_skills"],
     )

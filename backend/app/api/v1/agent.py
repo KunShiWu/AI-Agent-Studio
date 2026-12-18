@@ -17,7 +17,8 @@ from app.services.agent_service import execute_agent
 from app.services.agent_stream_service import (
     stream_configured_agent,
 )
-
+from app.skills.resolver import InvalidSkillSelectionError
+from app.skills.loader import SkillLoadError
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +58,19 @@ async def run_studio_agent(
             status_code=504,
             detail="智能体运行超时，请重新尝试。",
         ) from exc
+    except InvalidSkillSelectionError as exc:
 
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+
+    except SkillLoadError as exc:
+
+        raise HTTPException(
+            status_code=503,
+            detail="技能加载失败，请稍后重试。",
+        ) from exc
     except Exception as exc:
 
         logger.error(

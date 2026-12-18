@@ -28,7 +28,8 @@ from app.services.agent_service import extract_tool_records
 from app.services.chat_service import extract_text
 
 from app.utils.sse import format_sse
-
+from app.skills.resolver import InvalidSkillSelectionError
+from app.skills.loader import SkillLoadError
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +60,13 @@ async def stream_configured_agent(
                     "enabled_tools": enabled_tools,
                 },
             )
+            # 发送实际加载的技能信息
+            for skill in instance.loaded_skills:
 
+                yield format_sse(
+                    "skill_loaded",
+                    skill.model_dump(mode="json"),
+                )
             # 3. 初始化运行状态
             final_messages = []
 
@@ -275,6 +282,7 @@ async def stream_configured_agent(
                 answer=answer,
                 enabled_tools=enabled_tools,
                 tool_calls=tool_records,
+                loaded_skills=instance.loaded_skills,
             )
 
             # 8. 发送完成事件
@@ -282,7 +290,24 @@ async def stream_configured_agent(
                 "done",
                 response.model_dump(mode="json"),
             )
+    except InvalidSkillSelectionError as exc:
+        yield format_sse(
+            "error",
+            {
+                "code": "INVALID_SKILL",
+                "message": str(exc),
+            },
+        )
+    
+    except SkillLoadError:
 
+        yield format_sse(
+            "error",
+            {
+                "code": "SKILL_UNAVAILABLE",
+                "message": "技能加载失败，请稍后重试。",
+            },
+        )
     except ForbiddenToolError:
 
         yield format_sse(

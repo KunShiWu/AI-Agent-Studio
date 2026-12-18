@@ -2,7 +2,10 @@
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ConfigDict
-
+from app.schemas.skill import (
+    SkillSelection,
+    LoadedSkill,
+)
 
 class AgentConfig(BaseModel):
     """智能体配置。"""
@@ -37,7 +40,11 @@ class AgentConfig(BaseModel):
         max_length=20,
         description="智能体选择的MCP工具",
     )
-
+    skills: list[SkillSelection] = Field(
+    default_factory=list,
+    max_length=8,
+    description="智能体装配的技能配置",
+    )
 
 class AgentRunRequest(BaseModel):
     """智能体运行请求。"""

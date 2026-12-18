@@ -87,3 +87,26 @@ class SkillSelection(BaseModel):
         min_length=1,
         max_length=12,
     )
+
+class LoadedSkill(BaseModel):
+    """智能体运行时实际加载的技能。"""
+
+    skill_id: SkillId
+
+    display_name: str
+
+    description: str
+
+    version: str
+
+    steps: list[SkillStep]
+
+    notes: str
+
+    recommended_tools: list[str]
+
+    missing_tools: list[str] = Field(
+        default_factory=list,
+    )
+
+    customized: bool = False
