@@ -14,7 +14,7 @@ def main():
 
     paths = discover_skill_files()
 
-    assert len(paths) >= 3
+    assert len(paths) >= 8
 
     for path in paths:
         print("[PASS]", path.parent.name)
@@ -32,6 +32,11 @@ def main():
         "math-solving",
         "plant-exploration",
         "story-writing",
+        "knowledge-explain",
+        "guided-learning",
+        "quiz-learning",
+        "plan-making",
+        "creative-thinking",
     }
 
     assert expected_skills.issubset(skill_names)
