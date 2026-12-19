@@ -7,7 +7,7 @@ import {
   useMemo,
   type FormEvent,
 } from "react";
-
+import Link from "next/link";
 import {
   buildMemoryHistory,
   MAX_MEMORY_TURNS,
@@ -61,11 +61,13 @@ const INITIAL_CONFIG: AgentConfig = {
     initialWork,
     initialConfig,
     initialMode,
-}: {
+    presentation = false,
+  }: {
     initialWork?: AgentWorkResponse;
     initialConfig?: AgentConfig;
     initialMode?: CreationMode;
-}) {
+    presentation?: boolean;
+  }) {
 
     const [config, setConfig] =
         useState<AgentConfig>(
@@ -134,7 +136,12 @@ const previousTurns = currentTurnCommitted
             initialMode ??
             "basic"
         );
-
+        const [showDemoTrace, setShowDemoTrace] =
+        useState(false);
+      
+      const showRunDetails =
+        mode === "advanced" &&
+        (!presentation || showDemoTrace);
   const [loadedSkills, setLoadedSkills] =
   useState<LoadedSkill[]>([]);
   const controllerRef =
@@ -546,11 +553,142 @@ if (traceItem) {
     setStatus("等待运行");
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+    <div className={
+      presentation
+        ? "space-y-5"
+        : "grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]"
+    }>
+      {presentation && (
 
-      {/* 左侧：智能体配置 */}
-      <section className="rounded-2xl border
-                          border-slate-200 bg-white p-5">
+<section className="rounded-2xl border border-violet-100
+                    bg-white p-6">
+
+  <div className="flex flex-wrap items-center gap-4">
+
+    <span aria-hidden="true" className="text-5xl">
+      🤖
+    </span>
+
+    <div className="min-w-0 flex-1">
+
+      <h1 className="break-words text-3xl
+                     font-bold text-slate-800">
+        {config.name}
+      </h1>
+
+      <p className="mt-2 break-words text-slate-600">
+        {config.role}
+      </p>
+
+    </div>
+
+  </div>
+
+  <div className="mt-5 flex flex-wrap gap-2">
+
+    <span className="rounded-lg bg-violet-50
+                     px-3 py-2 text-sm text-violet-700">
+      已选择 {config.skills.length} 个技能
+    </span>
+
+    {config.tool_names.map((name) => (
+
+      <span
+        key={name}
+        className="rounded-lg bg-blue-50
+                   px-3 py-2 text-sm text-blue-700"
+      >
+        {tools.find(
+          (tool) => tool.name === name
+        )?.display_name ?? name}
+      </span>
+
+    ))}
+
+    {config.tool_names.length === 0 && (
+      <span className="rounded-lg bg-slate-100
+                       px-3 py-2 text-sm text-slate-600">
+        未装配外部工具
+      </span>
+    )}
+
+  </div>
+
+  {mode === "advanced" && (
+
+    <label className="mt-4 flex items-center
+                      gap-2 text-sm text-violet-700">
+
+      <input
+        type="checkbox"
+        checked={showDemoTrace}
+        onChange={(event) =>
+          setShowDemoTrace(event.target.checked)
+        }
+        className="accent-violet-600"
+      />
+
+      显示运行详情
+
+    </label>
+
+  )}
+
+  {toolsLoading && (
+    <p role="status"
+       className="mt-4 text-sm text-slate-500">
+      正在检查工具……
+    </p>
+  )}
+
+  {toolsError && (
+
+    <div role="alert"
+         className="mt-4 text-sm text-red-700">
+
+      {toolsError}
+
+      <button
+        type="button"
+        className="ml-2 underline"
+        onClick={() => {
+          setToolsLoading(true);
+          setToolsError("");
+          setReloadCount((count) => count + 1);
+        }}
+      >
+        重新加载
+      </button>
+
+    </div>
+
+  )}
+
+  {!toolsLoading &&
+    !toolsError &&
+    unavailableToolNames.length > 0 && (
+
+    <p role="alert"
+       className="mt-4 text-sm text-amber-700">
+      部分已选工具不可用，请返回编辑页面调整配置。
+    </p>
+
+  )}
+
+  {invalidSkillSteps && (
+    <p role="alert"
+       className="mt-4 text-sm text-amber-700">
+      技能步骤配置无效，请返回编辑页面修正。
+    </p>
+  )}
+
+</section>
+
+)}
+{/* 左侧：智能体配置 */}
+{!presentation && (
+<section className="rounded-2xl border
+                    border-slate-200 bg-white p-5">
 
         <h2 className="text-lg font-bold text-slate-800">
           智能体配置
@@ -798,7 +936,20 @@ if (traceItem) {
             ? "保存修改"
             : "保存为新作品"}
           </button>
+          {workId && (
 
+<Link
+  href={`/showcase/${workId}`}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="mt-3 block rounded-xl border
+             border-violet-200 px-4 py-3
+             text-center text-sm text-violet-700"
+>
+  演示已保存的作品
+</Link>
+
+)}
           {saveMessage && (
               <p
                   role="status"
@@ -818,10 +969,11 @@ if (traceItem) {
           )}
 
           </div>
-        </fieldset>
-      </section>
+          </fieldset>
+    </section>
+    )}
 
-      {/* 右侧：智能体运行测试 */}
+    {/* 右侧：智能体运行测试 */}
       <section className="flex min-h-[750px] min-w-0 flex-col
                           rounded-2xl border border-slate-200
                           bg-white">
@@ -888,7 +1040,7 @@ if (traceItem) {
     : "短期记忆已关闭，下次提问不携带历史问答"}
 </p>
 
-{mode === "advanced" && receivedHistoryTurns !== null && (
+{showRunDetails && receivedHistoryTurns !== null && (
   <p className="mt-1 text-violet-700">
     最近一次运行后端已接收 {receivedHistoryTurns} 轮历史
     （{receivedHistoryTurns * 2} 条历史消息）。
@@ -948,12 +1100,42 @@ if (traceItem) {
               <div className="text-5xl">🤖</div>
 
               <h3 className="mt-4 font-bold text-slate-700">
-                开始测试你的智能体
+              {presentation
+              ? `你好，我是${config.name}！`
+              : "开始测试你的智能体"}
               </h3>
 
               <p className="mt-2 text-sm text-slate-500">
-                在左侧完成配置，再发送测试消息。
+              {presentation
+              ? "选择一个问题，或者输入你想完成的任务。"
+              : "在左侧完成配置，再发送测试消息。"}
               </p>
+              {presentation && (
+
+<div className="mt-5 flex flex-wrap
+                justify-center gap-2">
+
+  {[
+    "请介绍一下你自己。",
+    "你能用哪些工具帮助我？",
+    "请给我一个适合你的任务示例。",
+  ].map((prompt) => (
+
+    <button
+      key={prompt}
+      type="button"
+      onClick={() => setInput(prompt)}
+      className="rounded-xl border border-violet-200
+                 bg-white px-3 py-2 text-sm text-violet-700"
+    >
+      {prompt}
+    </button>
+
+  ))}
+
+</div>
+
+)}
             </div>
           )}
 
@@ -966,7 +1148,7 @@ if (traceItem) {
               </div>
             </div>
           )}
-        {mode === "advanced" && (
+        {showRunDetails && (
           <AgentRunTrace
             items={runTrace}
             running={running}
@@ -992,7 +1174,7 @@ if (traceItem) {
                     ✨ {skill.display_name}
                     </p>
 
-                    {mode === "advanced" && (
+                    {showRunDetails && (
                     <p className="mt-1 text-xs text-slate-500">
                         {skill.skill_id} · v{skill.version}
                     </p>
@@ -1008,7 +1190,7 @@ if (traceItem) {
                 </span>
                 </div>
 
-                {mode === "advanced" && (
+                {showRunDetails && (
                 <details className="mt-3">
                     <summary className="cursor-pointer
                                         text-xs text-slate-600">
@@ -1048,7 +1230,7 @@ if (traceItem) {
                       (tool) => tool.name === record.name
                     )?.display_name ?? record.name
                   }
-                  showDetails={mode === "advanced"}
+                  showDetails={showRunDetails}
                   running={running}
                 />
               ))}

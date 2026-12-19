@@ -12,9 +12,11 @@ import type {
 
 export default function AgentEditor({
     agentId,
-}: {
+    presentation = false,
+  }: {
     agentId: string;
-}) {
+    presentation?: boolean;
+  }) {
 
     const router = useRouter();
 
@@ -141,11 +143,10 @@ export default function AgentEditor({
 
 
     return (
-
         <AgentStudio
-            key={work.id}
-            initialWork={work}
+          key={work.id}
+          initialWork={work}
+          presentation={presentation}
         />
-
-    );
+      );
 }

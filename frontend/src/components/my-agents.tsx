@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+    useEffect,
+    useState,
+    type ChangeEvent,
+  } from "react";
+  import {
+    downloadAgentFile,
+    parseAgentFile,
+    MAX_IMPORT_BYTES,
+  } from "@/lib/agent-file";  
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -38,7 +47,11 @@ export default function MyAgents() {
     
     const [deleteError, setDeleteError] =
         useState("");
-
+    const [importing, setImporting] =
+        useState(false);
+      
+    const [importError, setImportError] =
+        useState("");
     // 1. 获取智能体作品列表
 
     useEffect(() => {
@@ -159,14 +172,100 @@ export default function MyAgents() {
         );
         setDeleteError("");
     }
+async function handleImport(
+  event: ChangeEvent<HTMLInputElement>
+) {
 
+  const file = event.target.files?.[0];
+
+  event.target.value = "";
+
+  if (!file || importing || deletingId || loading) {
+    return;
+  }
+
+  setImporting(true);
+  setImportError("");
+
+  try {
+
+    // 检查文件大小
+    if (file.size > MAX_IMPORT_BYTES) {
+      throw new Error(
+        "智能体文件不能超过 512 KB"
+      );
+    }
+
+    // 读取并校验 JSON
+    const payload = parseAgentFile(
+      await file.text()
+    );
+
+    // 确认是否创建新作品
+    if (!window.confirm(
+      `是否导入“${payload.config.name}”？这将创建一个新作品。`
+    )) {
+      return;
+    }
+
+    // 调用原有的创建作品接口
+    const response = await fetch("/api/agents", {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(payload),
+    });
+
+    // 登录失效处理
+    if (response.status === 401) {
+      router.replace("/login");
+      return;
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : "导入失败，请检查作品的工具和技能配置"
+      );
+    }
+
+    const work = data as AgentWorkResponse;
+
+    if (typeof work.id !== "string" || !work.id) {
+      throw new Error("服务器未返回有效的作品 ID");
+    }
+
+    // 进入新作品的编辑页面
+    router.push(
+      `/studio/${encodeURIComponent(work.id)}`
+    );
+
+  } catch (err) {
+
+    setImportError(
+      err instanceof Error
+        ? err.message
+        : "作品导入失败"
+    );
+
+  } finally {
+
+    setImporting(false);
+
+  }
+}
     async function handleDelete(
         work: AgentWorkResponse
     ) {
     
-        if (deletingId || loading) {
-            return;
-        }
+        if (deletingId || loading || importing) return;
+
     
         const confirmed = window.confirm(
             `确定删除“${work.config.name}”吗？删除后无法恢复。`
@@ -260,10 +359,38 @@ export default function MyAgents() {
                 </div>
 
                 <div className="flex flex-wrap gap-3">
+<label
+  className={`rounded-xl border bg-white
+              px-4 py-2 text-sm text-violet-700
+              ${
+                importing || loading || deletingId !== null
+                  ? "cursor-not-allowed opacity-50"
+                  : "cursor-pointer hover:bg-violet-50"
+              }
+              focus-within:ring-2
+              focus-within:ring-violet-500`}
+>
 
+  {importing ? "正在导入..." : "导入作品"}
+
+  <input
+    type="file"
+    accept=".json,application/json"
+    className="sr-only"
+    disabled={
+      importing ||
+      loading ||
+      deletingId !== null
+    }
+    onChange={(event) =>
+      void handleImport(event)
+    }
+  />
+
+</label>
                     <button
                         type="button"
-                        disabled={loading|| deletingId !== null}
+                        disabled={importing ||loading|| deletingId !== null}
                         onClick={reloadWorks}
                         className="rounded-xl border
                                    bg-white px-4 py-2
@@ -285,7 +412,17 @@ export default function MyAgents() {
                 </div>
 
             </header>
+            {importError && (
 
+<p
+  role="alert"
+  className="mb-4 rounded-xl bg-red-50
+             p-4 text-red-700"
+>
+  {importError}
+</p>
+
+)}
 
             {/* 加载状态 */}
             {deleteError && (
@@ -462,8 +599,15 @@ export default function MyAgents() {
                                 ).toLocaleString("zh-CN")}
 
                             </p>
-                            <div className="mt-4 flex gap-2">
-
+                            <div className="mt-4 flex flex-wrap gap-2">
+                            <Link
+                            href={`/showcase/${work.id}`}
+                            className="flex-1 rounded-lg bg-blue-600
+                                        px-3 py-2 text-center
+                                        text-sm text-white"
+                            >
+                            作品演示
+                            </Link>
                             <Link
                                 href={`/studio/${work.id}`}
                                 className="flex-1 rounded-lg bg-violet-600
@@ -472,10 +616,23 @@ export default function MyAgents() {
                             >
                                 继续编辑
                             </Link>
-
+                            <button
+  type="button"
+  disabled={
+    importing ||
+    deletingId !== null ||
+    loading
+  }
+  onClick={() => downloadAgentFile(work)}
+  className="rounded-lg border border-slate-200
+             px-3 py-2 text-sm text-slate-700
+             disabled:opacity-50"
+>
+  导出作品
+</button>
                             <button
                                 type="button"
-                                disabled={deletingId !== null || loading}
+                                disabled={importing || deletingId !== null || loading}
                                 onClick={() => void handleDelete(work)}
                                 className="rounded-lg border border-red-200
                                         px-3 py-2 text-sm text-red-600
@@ -507,7 +664,7 @@ export default function MyAgents() {
 
                     <button
                         type="button"
-                        disabled={loading || page === 0|| deletingId !== null}
+                        disabled={importing ||loading || page === 0|| deletingId !== null}
                         onClick={() => changePage(page - 1)}
                         className="rounded-lg border
                                    bg-white px-4 py-2
@@ -525,6 +682,7 @@ export default function MyAgents() {
                     <button
                         type="button"
                         disabled={
+                            importing ||
                             loading ||
                             !!error ||
                             !hasNext|| 
