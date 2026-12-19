@@ -1,7 +1,7 @@
-
-import { NextResponse } from "next/server";
-
+import { connection, NextResponse } from "next/server";
 export async function GET() {
+    await connection();
+
     try {
         const backendUrl = process.env.BACKEND_API_URL;
 

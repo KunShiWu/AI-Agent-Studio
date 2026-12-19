@@ -25,6 +25,7 @@ export default function ChatPanel() {
   const [error, setError] = useState("");
 
   const controllerRef = useRef<AbortController | null>(null);
+  const nextMessageId = useRef(0);
   const messageListRef = useRef<HTMLDivElement | null>(null);
 
   // 新消息出现时滚动到底部
@@ -70,12 +71,12 @@ export default function ChatPanel() {
     }
 
     const userMessage: Message = {
-      id: crypto.randomUUID(),
+      id: `message-${++nextMessageId.current}`,
       role: "user",
       content,
     };
 
-    const assistantId = crypto.randomUUID();
+    const assistantId = `message-${++nextMessageId.current}`;
 
     const assistantMessage: Message = {
       id: assistantId,

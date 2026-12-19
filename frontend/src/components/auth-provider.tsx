@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   createContext,
   useContext,
   useState,
@@ -47,13 +48,16 @@ const AuthContext =
   );
 
 
-export function AuthProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-
-  const pathname = usePathname();
+  export function AuthProvider({ children }: { children: ReactNode }) {
+    return (
+      <Suspense fallback={<p role="status">正在加载工作室……</p>}>
+        <AuthProviderContent>{children}</AuthProviderContent>
+      </Suspense>
+    );
+  }
+  
+  function AuthProviderContent({ children }: { children: ReactNode }) {
+    const pathname = usePathname();
 
   const [user, setUser] =
     useState<AuthUser | null>(null);
