@@ -44,6 +44,7 @@ const CATEGORY_NAMES: Record<string, string> = {
   math: "数学计算",
   creativity: "创意创作",
   nature: "自然科学",
+  language: "语言学习",
 };
 
 

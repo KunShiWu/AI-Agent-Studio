@@ -42,6 +42,40 @@ TOOL_CATALOG = {
         "icon": "circle-help",
         "summary": "获取有趣的植物知识练习题。",
     },
+    "convert_units": {
+    "display_name": "单位换算",
+    "category": "math",
+    "icon": "ruler",
+    "summary": "换算同类别的长度和质量单位。",
+},
+
+"generate_math_question": {
+    "display_name": "随机数学出题",
+    "category": "math",
+    "icon": "circle-help",
+    "summary": "按难度生成整数四则运算练习题。",
+},
+
+"search_animal": {
+    "display_name": "动物百科查询",
+    "category": "nature",
+    "icon": "paw-print",
+    "summary": "查询常见动物的分类、栖息地和知识。",
+},
+
+"search_english_word": {
+    "display_name": "英语单词查询",
+    "category": "language",
+    "icon": "book-open",
+    "summary": "查询本地英语词汇库中的释义和例句。",
+},
+
+"random_story_scene": {
+    "display_name": "随机故事场景",
+    "category": "creativity",
+    "icon": "wand-sparkles",
+    "summary": "随机生成自然、奇幻或太空故事场景。",
+},
 }
 
 

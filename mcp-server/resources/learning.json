@@ -1,0 +1,88 @@
+{
+    "animals": [
+      {
+        "name": "大熊猫",
+        "english_name": "giant panda",
+        "aliases": ["熊猫", "panda"],
+        "category": "哺乳动物",
+        "habitat": "中国的山地森林",
+        "fact": "大熊猫主要以竹子为食。"
+      },
+      {
+        "name": "企鹅",
+        "english_name": "penguin",
+        "aliases": [],
+        "category": "鸟类",
+        "habitat": "南半球的海洋及沿岸地区",
+        "fact": "企鹅不会飞，但擅长游泳。"
+      },
+      {
+        "name": "海豚",
+        "english_name": "dolphin",
+        "aliases": [],
+        "category": "哺乳动物",
+        "habitat": "海洋，部分种类生活在河流中",
+        "fact": "海豚用肺呼吸，需要到水面换气。"
+      },
+      {
+        "name": "蜜蜂",
+        "english_name": "honeybee",
+        "aliases": ["bee"],
+        "category": "昆虫",
+        "habitat": "花草丰富的环境",
+        "fact": "蜜蜂在采集花蜜和花粉时能够帮助植物传粉。"
+      },
+      {
+        "name": "大象",
+        "english_name": "elephant",
+        "aliases": ["象"],
+        "category": "哺乳动物",
+        "habitat": "非洲和亚洲的部分森林及草原",
+        "fact": "大象可以用长鼻子抓取食物、饮水和探索环境。"
+      }
+    ],
+    "words": [
+      {
+        "word": "apple",
+        "meaning": "苹果",
+        "part_of_speech": "名词",
+        "example": "I have an apple.",
+        "translation": "我有一个苹果。"
+      },
+      {
+        "word": "book",
+        "meaning": "书",
+        "part_of_speech": "名词",
+        "example": "This is my book.",
+        "translation": "这是我的书。"
+      },
+      {
+        "word": "forest",
+        "meaning": "森林",
+        "part_of_speech": "名词",
+        "example": "There are many trees in the forest.",
+        "translation": "森林里有许多树。"
+      },
+      {
+        "word": "robot",
+        "meaning": "机器人",
+        "part_of_speech": "名词",
+        "example": "The robot can help us.",
+        "translation": "机器人可以帮助我们。"
+      },
+      {
+        "word": "happy",
+        "meaning": "快乐的",
+        "part_of_speech": "形容词",
+        "example": "I am happy today.",
+        "translation": "我今天很开心。"
+      },
+      {
+        "word": "learn",
+        "meaning": "学习",
+        "part_of_speech": "动词",
+        "example": "We learn English together.",
+        "translation": "我们一起学习英语。"
+      }
+    ]
+  }

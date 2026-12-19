@@ -182,3 +182,73 @@ def roll_dice(
         "results": results,
         "total": sum(results),
     }
+def random_story_scene(
+    theme: Literal[
+        "nature",
+        "fantasy",
+        "space",
+        "all",
+    ] = "all",
+) -> dict[str, Any]:
+    """
+    随机生成儿童故事创作的场景和任务目标。
+
+    Args:
+        theme: nature自然，
+               fantasy奇幻，
+               space太空，
+               all全部。
+    """
+
+    scenes = {
+        "nature": [
+            (
+                "森林学校",
+                "帮助小动物一起完成自然观察任务",
+            ),
+            (
+                "山间花园",
+                "寻找适合不同植物生长的地方",
+            ),
+        ],
+
+        "fantasy": [
+            (
+                "会说话的图书馆",
+                "寻找一本记录友谊故事的书",
+            ),
+            (
+                "云端城堡",
+                "帮助居民准备一年一度的创意节",
+            ),
+        ],
+
+        "space": [
+            (
+                "月球研究站",
+                "设计一个帮助机器人整理物品的方案",
+            ),
+            (
+                "星际飞船",
+                "和伙伴一起规划下一次星球探索",
+            ),
+        ],
+    }
+
+    if theme == "all":
+        theme = random.choice(
+            list(scenes.keys())
+        )
+
+    if theme not in scenes:
+        raise ValueError("不支持的故事主题")
+
+    scene, goal = random.choice(
+        scenes[theme]
+    )
+
+    return {
+        "theme": theme,
+        "scene": scene,
+        "goal": goal,
+    }
