@@ -46,3 +46,6 @@ temp/
 
 # 本地上传文件
 uploads/
+
+
+/mcp-server/resources/ecdict.db
