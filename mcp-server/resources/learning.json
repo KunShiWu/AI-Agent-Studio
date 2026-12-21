@@ -1,88 +1,688 @@
 {
-    "animals": [
-      {
-        "name": "大熊猫",
-        "english_name": "giant panda",
-        "aliases": ["熊猫", "panda"],
-        "category": "哺乳动物",
-        "habitat": "中国的山地森林",
-        "fact": "大熊猫主要以竹子为食。"
-      },
-      {
-        "name": "企鹅",
-        "english_name": "penguin",
-        "aliases": [],
-        "category": "鸟类",
-        "habitat": "南半球的海洋及沿岸地区",
-        "fact": "企鹅不会飞，但擅长游泳。"
-      },
-      {
-        "name": "海豚",
-        "english_name": "dolphin",
-        "aliases": [],
-        "category": "哺乳动物",
-        "habitat": "海洋，部分种类生活在河流中",
-        "fact": "海豚用肺呼吸，需要到水面换气。"
-      },
-      {
-        "name": "蜜蜂",
-        "english_name": "honeybee",
-        "aliases": ["bee"],
-        "category": "昆虫",
-        "habitat": "花草丰富的环境",
-        "fact": "蜜蜂在采集花蜜和花粉时能够帮助植物传粉。"
-      },
-      {
-        "name": "大象",
-        "english_name": "elephant",
-        "aliases": ["象"],
-        "category": "哺乳动物",
-        "habitat": "非洲和亚洲的部分森林及草原",
-        "fact": "大象可以用长鼻子抓取食物、饮水和探索环境。"
-      }
-    ],
-    "words": [
-      {
-        "word": "apple",
-        "meaning": "苹果",
-        "part_of_speech": "名词",
-        "example": "I have an apple.",
-        "translation": "我有一个苹果。"
-      },
-      {
-        "word": "book",
-        "meaning": "书",
-        "part_of_speech": "名词",
-        "example": "This is my book.",
-        "translation": "这是我的书。"
-      },
-      {
-        "word": "forest",
-        "meaning": "森林",
-        "part_of_speech": "名词",
-        "example": "There are many trees in the forest.",
-        "translation": "森林里有许多树。"
-      },
-      {
-        "word": "robot",
-        "meaning": "机器人",
-        "part_of_speech": "名词",
-        "example": "The robot can help us.",
-        "translation": "机器人可以帮助我们。"
-      },
-      {
-        "word": "happy",
-        "meaning": "快乐的",
-        "part_of_speech": "形容词",
-        "example": "I am happy today.",
-        "translation": "我今天很开心。"
-      },
-      {
-        "word": "learn",
-        "meaning": "学习",
-        "part_of_speech": "动词",
-        "example": "We learn English together.",
-        "translation": "我们一起学习英语。"
-      }
-    ]
-  }
+  "animals": [
+    {
+      "name": "大熊猫",
+      "english_name": "giant panda",
+      "aliases": [
+        "熊猫",
+        "panda"
+      ],
+      "category": "哺乳动物",
+      "habitat": "中国的山地森林",
+      "fact": "大熊猫主要以竹子为食。"
+    },
+    {
+      "name": "企鹅",
+      "english_name": "penguin",
+      "aliases": [],
+      "category": "鸟类",
+      "habitat": "南半球的海洋及沿岸地区",
+      "fact": "企鹅不会飞，但擅长游泳。"
+    },
+    {
+      "name": "海豚",
+      "english_name": "dolphin",
+      "aliases": [],
+      "category": "哺乳动物",
+      "habitat": "海洋，部分种类生活在河流中",
+      "fact": "海豚用肺呼吸，需要到水面换气。"
+    },
+    {
+      "name": "蜜蜂",
+      "english_name": "honeybee",
+      "aliases": [
+        "bee"
+      ],
+      "category": "昆虫",
+      "habitat": "花草丰富的环境",
+      "fact": "蜜蜂在采集花蜜和花粉时能够帮助植物传粉。"
+    },
+    {
+      "name": "大象",
+      "english_name": "elephant",
+      "aliases": [
+        "象"
+      ],
+      "category": "哺乳动物",
+      "habitat": "非洲和亚洲的部分森林及草原",
+      "fact": "大象可以用长鼻子抓取食物、饮水和探索环境。"
+    },
+    {
+      "name": "蜻蜓",
+      "english_name": "dragonfly",
+      "aliases": [
+        "dragonflies"
+      ],
+      "category": "昆虫",
+      "habitat": "池塘、溪流附近",
+      "fact": "蜻蜓有两对翅膀，幼虫生活在水中。"
+    },
+    {
+      "name": "蝴蝶",
+      "english_name": "butterfly",
+      "aliases": [],
+      "category": "昆虫",
+      "habitat": "花丛、草地和林缘",
+      "fact": "蝴蝶的翅上覆盖着许多细小的鳞片。"
+    },
+    {
+      "name": "蚂蚁",
+      "english_name": "ant",
+      "aliases": [],
+      "category": "昆虫",
+      "habitat": "土壤、枯木和石缝中",
+      "fact": "许多蚂蚁会留下气味信息，引导同伴找到食物。"
+    },
+    {
+      "name": "七星瓢虫",
+      "english_name": "seven-spot ladybird",
+      "aliases": [
+        "seven-spotted ladybug"
+      ],
+      "category": "昆虫",
+      "habitat": "农田和草地的植株上",
+      "fact": "七星瓢虫的两片鞘翅合起来通常有七个黑斑。"
+    },
+    {
+      "name": "螳螂",
+      "english_name": "mantis",
+      "aliases": [],
+      "category": "昆虫",
+      "habitat": "草丛、灌木和树枝间",
+      "fact": "螳螂用带刺的前足抓住猎物。"
+    },
+    {
+      "name": "蟋蟀",
+      "english_name": "cricket",
+      "aliases": [
+        "蛐蛐"
+      ],
+      "category": "昆虫",
+      "habitat": "草地、石块下和土穴中",
+      "fact": "许多雄蟋蟀摩擦前翅发出鸣声。"
+    },
+    {
+      "name": "蝉",
+      "english_name": "cicada",
+      "aliases": [
+        "知了"
+      ],
+      "category": "昆虫",
+      "habitat": "成虫常在树上，若虫生活在地下",
+      "fact": "树干上有时能找到若虫蜕下的空壳。"
+    },
+    {
+      "name": "蜘蛛",
+      "english_name": "spider",
+      "aliases": [],
+      "category": "蛛形动物",
+      "habitat": "草丛、树间和墙角",
+      "fact": "蜘蛛有八条步足，有些种类会结网捕食。"
+    },
+    {
+      "name": "蜗牛",
+      "english_name": "land snail",
+      "aliases": [],
+      "category": "软体动物",
+      "habitat": "潮湿的草丛和落叶下",
+      "fact": "蜗牛靠身体下方宽阔的腹足爬行。"
+    },
+    {
+      "name": "蚯蚓",
+      "english_name": "earthworm",
+      "aliases": [],
+      "category": "环节动物",
+      "habitat": "湿润、富含有机物的土壤",
+      "fact": "蚯蚓的身体由许多环状体节组成。"
+    },
+    {
+      "name": "青蛙",
+      "english_name": "frog",
+      "aliases": [
+        "蛙"
+      ],
+      "category": "两栖动物",
+      "habitat": "池塘、水沟和潮湿草地",
+      "fact": "许多青蛙的幼体是蝌蚪，发育时会逐渐长出四肢。"
+    },
+    {
+      "name": "壁虎",
+      "english_name": "gecko",
+      "aliases": [],
+      "category": "爬行动物",
+      "habitat": "墙面、岩石和树干上",
+      "fact": "许多壁虎的趾垫能帮助它们攀爬光滑表面。"
+    },
+    {
+      "name": "鲫鱼",
+      "english_name": "crucian carp",
+      "aliases": [],
+      "category": "鱼类",
+      "habitat": "池塘、河流等淡水环境",
+      "fact": "鲫鱼用鳃呼吸，用鳍协助游动和保持平衡。"
+    },
+    {
+      "name": "麻雀",
+      "english_name": "eurasian tree sparrow",
+      "aliases": [
+        "树麻雀",
+        "tree sparrow"
+      ],
+      "category": "鸟类",
+      "habitat": "村落、农田和城市绿地",
+      "fact": "麻雀两侧脸颊各有一块明显的黑斑。"
+    },
+    {
+      "name": "家燕",
+      "english_name": "barn swallow",
+      "aliases": [],
+      "category": "鸟类",
+      "habitat": "农田和村落上空，常在屋檐下筑巢",
+      "fact": "家燕擅长在飞行中捕捉昆虫。"
+    },
+    {
+      "name": "白鹭",
+      "english_name": "little egret",
+      "aliases": [],
+      "category": "鸟类",
+      "habitat": "湿地、水田和河岸浅水处",
+      "fact": "白鹭常迈着长腿涉水寻找鱼虾。"
+    },
+    {
+      "name": "翠鸟",
+      "english_name": "kingfisher",
+      "aliases": [],
+      "category": "鸟类",
+      "habitat": "许多种类生活在河流、溪流和池塘附近",
+      "fact": "常见的普通翠鸟会从水边枝头俯冲入水捕鱼。"
+    },
+    {
+      "name": "鸽子",
+      "english_name": "pigeon",
+      "aliases": [],
+      "category": "鸟类",
+      "habitat": "城市广场、公园和建筑物附近",
+      "fact": "鸽子亲鸟能用嗉囊产生的鸽乳喂养幼雏。"
+    },
+    {
+      "name": "松鼠",
+      "english_name": "squirrel",
+      "aliases": [],
+      "category": "哺乳动物",
+      "habitat": "森林、公园和林地",
+      "fact": "许多树栖松鼠在树枝间跳跃时会用尾巴帮助平衡。"
+    },
+    {
+      "name": "刺猬",
+      "english_name": "hedgehog",
+      "aliases": [],
+      "category": "哺乳动物",
+      "habitat": "草地、灌木丛和林缘",
+      "fact": "刺猬背上的刺是特化的毛。"
+    },
+    {
+      "name": "蝙蝠",
+      "english_name": "bat",
+      "aliases": [],
+      "category": "哺乳动物",
+      "habitat": "洞穴、树洞或建筑缝隙",
+      "fact": "蝙蝠的翼膜由细长的手指等部位支撑。"
+    },
+    {
+      "name": "水獭",
+      "english_name": "otter",
+      "aliases": [],
+      "category": "哺乳动物",
+      "habitat": "河流、湖泊和部分海岸",
+      "fact": "水獭在水中活动后需要浮到水面呼吸。"
+    },
+    {
+      "name": "长颈鹿",
+      "english_name": "giraffe",
+      "aliases": [],
+      "category": "哺乳动物",
+      "habitat": "非洲稀树草原和开阔林地",
+      "fact": "长颈鹿会用长舌把树枝上的叶子卷入口中。"
+    },
+    {
+      "name": "斑马",
+      "english_name": "zebra",
+      "aliases": [],
+      "category": "哺乳动物",
+      "habitat": "非洲草原等开阔地带",
+      "fact": "不同斑马身上的条纹细节各不相同。"
+    },
+    {
+      "name": "章鱼",
+      "english_name": "octopus",
+      "aliases": [
+        "八爪鱼"
+      ],
+      "category": "软体动物",
+      "habitat": "海底岩礁、沙地等环境",
+      "fact": "章鱼的八条腕上有吸盘，可帮助它抓握物体。"
+    }
+  ],
+  "words": [
+    {
+      "word": "apple",
+      "meaning": "苹果",
+      "part_of_speech": "名词",
+      "example": "I have an apple.",
+      "translation": "我有一个苹果。"
+    },
+    {
+      "word": "book",
+      "meaning": "书",
+      "part_of_speech": "名词",
+      "example": "This is my book.",
+      "translation": "这是我的书。"
+    },
+    {
+      "word": "forest",
+      "meaning": "森林",
+      "part_of_speech": "名词",
+      "example": "There are many trees in the forest.",
+      "translation": "森林里有许多树。"
+    },
+    {
+      "word": "robot",
+      "meaning": "机器人",
+      "part_of_speech": "名词",
+      "example": "The robot can help us.",
+      "translation": "机器人可以帮助我们。"
+    },
+    {
+      "word": "happy",
+      "meaning": "快乐的",
+      "part_of_speech": "形容词",
+      "example": "I am happy today.",
+      "translation": "我今天很开心。"
+    },
+    {
+      "word": "learn",
+      "meaning": "学习",
+      "part_of_speech": "动词",
+      "example": "We learn English together.",
+      "translation": "我们一起学习英语。"
+    },
+    {
+      "word": "leaf",
+      "meaning": "叶子",
+      "part_of_speech": "名词",
+      "example": "This leaf has a smooth edge.",
+      "translation": "这片叶子的边缘很光滑。"
+    },
+    {
+      "word": "wing",
+      "meaning": "翅膀",
+      "part_of_speech": "名词",
+      "example": "A dragonfly has four wings.",
+      "translation": "蜻蜓有四只翅膀。"
+    },
+    {
+      "word": "root",
+      "meaning": "根",
+      "part_of_speech": "名词",
+      "example": "The root grows into the soil.",
+      "translation": "根伸进土里。"
+    },
+    {
+      "word": "stem",
+      "meaning": "茎",
+      "part_of_speech": "名词",
+      "example": "The stem holds up the flower.",
+      "translation": "茎支撑着花。"
+    },
+    {
+      "word": "seed",
+      "meaning": "种子",
+      "part_of_speech": "名词",
+      "example": "We planted a seed in a pot.",
+      "translation": "我们在花盆里种下了一粒种子。"
+    },
+    {
+      "word": "pond",
+      "meaning": "池塘",
+      "part_of_speech": "名词",
+      "example": "Two frogs sit by the pond.",
+      "translation": "两只青蛙蹲在池塘边。"
+    },
+    {
+      "word": "soil",
+      "meaning": "土壤",
+      "part_of_speech": "名词",
+      "example": "The soil feels wet after the rain.",
+      "translation": "雨后的土壤摸起来湿湿的。"
+    },
+    {
+      "word": "branch",
+      "meaning": "树枝",
+      "part_of_speech": "名词",
+      "example": "A bird lands on a branch.",
+      "translation": "一只鸟落在树枝上。"
+    },
+    {
+      "word": "nest",
+      "meaning": "鸟巢",
+      "part_of_speech": "名词",
+      "example": "We can see a nest in the tree.",
+      "translation": "我们能看到树上有一个鸟巢。"
+    },
+    {
+      "word": "feather",
+      "meaning": "羽毛",
+      "part_of_speech": "名词",
+      "example": "A white feather lies on the grass.",
+      "translation": "草地上有一根白色的羽毛。"
+    },
+    {
+      "word": "shell",
+      "meaning": "壳",
+      "part_of_speech": "名词",
+      "example": "The snail has a shell.",
+      "translation": "蜗牛有一个壳。"
+    },
+    {
+      "word": "tail",
+      "meaning": "尾巴",
+      "part_of_speech": "名词",
+      "example": "The squirrel has a long tail.",
+      "translation": "松鼠有一条长尾巴。"
+    },
+    {
+      "word": "fin",
+      "meaning": "鳍",
+      "part_of_speech": "名词",
+      "example": "Can you see the fin on its back?",
+      "translation": "你能看到它背上的鳍吗？"
+    },
+    {
+      "word": "beak",
+      "meaning": "鸟喙",
+      "part_of_speech": "名词",
+      "example": "The bird carries grass in its beak.",
+      "translation": "鸟用喙衔着草。"
+    },
+    {
+      "word": "flower",
+      "meaning": "花",
+      "part_of_speech": "名词",
+      "example": "A bee visits the yellow flower.",
+      "translation": "一只蜜蜂飞到那朵黄花上。"
+    },
+    {
+      "word": "grass",
+      "meaning": "草",
+      "part_of_speech": "名词",
+      "example": "An ant walks through the grass.",
+      "translation": "一只蚂蚁在草丛中穿行。"
+    },
+    {
+      "word": "stream",
+      "meaning": "小溪",
+      "part_of_speech": "名词",
+      "example": "The stream runs past our camp.",
+      "translation": "小溪从营地旁流过。"
+    },
+    {
+      "word": "rock",
+      "meaning": "岩石",
+      "part_of_speech": "名词",
+      "example": "A lizard rests on the rock.",
+      "translation": "一只蜥蜴趴在岩石上休息。"
+    },
+    {
+      "word": "observe",
+      "meaning": "观察",
+      "part_of_speech": "动词",
+      "example": "We observe the ants quietly.",
+      "translation": "我们安静地观察蚂蚁。"
+    },
+    {
+      "word": "compare",
+      "meaning": "比较",
+      "part_of_speech": "动词",
+      "example": "Compare the shapes of these leaves.",
+      "translation": "比较一下这些叶子的形状。"
+    },
+    {
+      "word": "measure",
+      "meaning": "测量",
+      "part_of_speech": "动词",
+      "example": "Measure the leaf with a ruler.",
+      "translation": "用尺子量一量这片叶子。"
+    },
+    {
+      "word": "count",
+      "meaning": "数",
+      "part_of_speech": "动词",
+      "example": "Count the spots on its back.",
+      "translation": "数一数它背上的斑点。"
+    },
+    {
+      "word": "draw",
+      "meaning": "画",
+      "part_of_speech": "动词",
+      "example": "Draw the bird you saw.",
+      "translation": "画出你看到的那只鸟。"
+    },
+    {
+      "word": "record",
+      "meaning": "记录",
+      "part_of_speech": "动词",
+      "example": "Record the date in your notebook.",
+      "translation": "在笔记本上记下日期。"
+    },
+    {
+      "word": "describe",
+      "meaning": "描述",
+      "part_of_speech": "动词",
+      "example": "Describe the shape of the shell.",
+      "translation": "描述一下这个壳的形状。"
+    },
+    {
+      "word": "sort",
+      "meaning": "分类",
+      "part_of_speech": "动词",
+      "example": "Sort the cards by color.",
+      "translation": "把卡片按颜色分类。"
+    },
+    {
+      "word": "predict",
+      "meaning": "预测",
+      "part_of_speech": "动词",
+      "example": "Can you predict what happens next?",
+      "translation": "你能预测接下来会发生什么吗？"
+    },
+    {
+      "word": "check",
+      "meaning": "检查",
+      "part_of_speech": "动词",
+      "example": "Check your answer with a partner.",
+      "translation": "和同伴一起检查答案。"
+    },
+    {
+      "word": "choose",
+      "meaning": "选择",
+      "part_of_speech": "动词",
+      "example": "Choose one tool for your robot.",
+      "translation": "为你的机器人选择一种工具。"
+    },
+    {
+      "word": "build",
+      "meaning": "搭建",
+      "part_of_speech": "动词",
+      "example": "We build a robot together.",
+      "translation": "我们一起搭建一个机器人。"
+    },
+    {
+      "word": "smooth",
+      "meaning": "光滑的",
+      "part_of_speech": "形容词",
+      "example": "This stone feels smooth.",
+      "translation": "这块石头摸起来很光滑。"
+    },
+    {
+      "word": "rough",
+      "meaning": "粗糙的",
+      "part_of_speech": "形容词",
+      "example": "The bark feels rough.",
+      "translation": "树皮摸起来很粗糙。"
+    },
+    {
+      "word": "wet",
+      "meaning": "湿的",
+      "part_of_speech": "形容词",
+      "example": "The grass is wet this morning.",
+      "translation": "今天早晨草地是湿的。"
+    },
+    {
+      "word": "dry",
+      "meaning": "干燥的",
+      "part_of_speech": "形容词",
+      "example": "The soil in this pot is dry.",
+      "translation": "这个花盆里的土很干。"
+    },
+    {
+      "word": "wide",
+      "meaning": "宽的",
+      "part_of_speech": "形容词",
+      "example": "The duck has a wide beak.",
+      "translation": "鸭子的喙很宽。"
+    },
+    {
+      "word": "narrow",
+      "meaning": "狭窄的",
+      "part_of_speech": "形容词",
+      "example": "A narrow path leads to the pond.",
+      "translation": "一条窄路通向池塘。"
+    },
+    {
+      "word": "round",
+      "meaning": "圆的",
+      "part_of_speech": "形容词",
+      "example": "The seed is small and round.",
+      "translation": "这粒种子又小又圆。"
+    },
+    {
+      "word": "curved",
+      "meaning": "弯曲的",
+      "part_of_speech": "形容词",
+      "example": "Draw a curved line for the tail.",
+      "translation": "画一条曲线表示尾巴。"
+    },
+    {
+      "word": "bright",
+      "meaning": "明亮的",
+      "part_of_speech": "形容词",
+      "example": "The sky is bright today.",
+      "translation": "今天的天空很明亮。"
+    },
+    {
+      "word": "shallow",
+      "meaning": "浅的",
+      "part_of_speech": "形容词",
+      "example": "We can see stones in the shallow water.",
+      "translation": "我们能看见浅水里的石头。"
+    },
+    {
+      "word": "quiet",
+      "meaning": "安静的",
+      "part_of_speech": "形容词",
+      "example": "The garden is quiet at dawn.",
+      "translation": "清晨的花园很安静。"
+    },
+    {
+      "word": "curious",
+      "meaning": "好奇的",
+      "part_of_speech": "形容词",
+      "example": "I am curious about how ants find food.",
+      "translation": "我很好奇蚂蚁是怎么找到食物的。"
+    },
+    {
+      "word": "tool",
+      "meaning": "工具",
+      "part_of_speech": "名词",
+      "example": "My agent uses a tool to look up words.",
+      "translation": "我的智能体用工具查单词。"
+    },
+    {
+      "word": "task",
+      "meaning": "任务",
+      "part_of_speech": "名词",
+      "example": "Our first task is to name the robot.",
+      "translation": "我们的第一个任务是给机器人起名。"
+    },
+    {
+      "word": "agent",
+      "meaning": "智能体",
+      "part_of_speech": "名词",
+      "example": "This agent helps me practice English.",
+      "translation": "这个智能体帮我练习英语。"
+    },
+    {
+      "word": "prompt",
+      "meaning": "提示词",
+      "part_of_speech": "名词",
+      "example": "My prompt tells the agent to give a hint.",
+      "translation": "我的提示词让智能体给出一条提示。"
+    },
+    {
+      "word": "skill",
+      "meaning": "技能",
+      "part_of_speech": "名词",
+      "example": "I picked a storytelling skill.",
+      "translation": "我选了一项讲故事的技能。"
+    },
+    {
+      "word": "role",
+      "meaning": "角色",
+      "part_of_speech": "名词",
+      "example": "The robot takes the role of a guide.",
+      "translation": "机器人担任向导的角色。"
+    },
+    {
+      "word": "rule",
+      "meaning": "规则",
+      "part_of_speech": "名词",
+      "example": "Our game has one simple rule.",
+      "translation": "我们的游戏有一条简单的规则。"
+    },
+    {
+      "word": "step",
+      "meaning": "步骤",
+      "part_of_speech": "名词",
+      "example": "Read the next step aloud.",
+      "translation": "大声读出下一个步骤。"
+    },
+    {
+      "word": "question",
+      "meaning": "问题",
+      "part_of_speech": "名词",
+      "example": "Type your question in the box.",
+      "translation": "在框里输入你的问题。"
+    },
+    {
+      "word": "answer",
+      "meaning": "答案",
+      "part_of_speech": "名词",
+      "example": "The answer appears on the screen.",
+      "translation": "答案显示在屏幕上。"
+    },
+    {
+      "word": "hint",
+      "meaning": "提示",
+      "part_of_speech": "名词",
+      "example": "Give me a hint about this animal.",
+      "translation": "给我一条关于这种动物的提示。"
+    },
+    {
+      "word": "example",
+      "meaning": "例子",
+      "part_of_speech": "名词",
+      "example": "Show me an example of a useful prompt.",
+      "translation": "给我看一个实用提示词的例子。"
+    }
+  ]
+}
